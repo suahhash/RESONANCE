@@ -31,12 +31,19 @@ var wide_view: bool = false
 ## 연출 중에는 꺼서 마우스로 시점이 돌아가지 않게 한다.
 var input_enabled: bool = true
 
+# 플레이어가 설정 화면에서 고른 값. 위의 기본값에 곱하거나 더해진다.
+var _user_sensitivity: float = 1.0
+var _user_invert: bool = false
+var _user_dash_view: bool = true
+
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
 @onready var _camera: Camera3D = $SpringArm3D/Camera3D
 @onready var _base_fov: float = _camera.fov
 
 
 func _ready() -> void:
+	add_to_group(GameSettings.GROUP)
+	GameSettings.apply(get_tree())
 	_spring_arm.rotation.x = deg_to_rad(clampf(start_pitch, min_pitch, max_pitch))
 	if target == null:
 		push_warning("CameraRig: target이 비어 있어 카메라가 따라가지 않습니다.")
@@ -54,13 +61,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if input_enabled:
 			apply_look((event as InputEventMouseMotion).screen_relative)
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed(&"release_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		# 연출이나 종료 화면에서는 커서를 가져가지 않는다.
+		if input_enabled:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _process(delta: float) -> void:
-	var goal_fov: float = _base_fov + (dash_fov_boost if wide_view else 0.0)
+	var goal_fov: float = _base_fov + (dash_fov_boost if wide_view and _user_dash_view else 0.0)
 	_camera.fov = lerpf(_camera.fov, goal_fov, 1.0 - exp(-dash_fov_speed * delta))
 	if not is_instance_valid(target):
 		return
@@ -69,12 +76,20 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
 
 
+## 설정이 바뀌면 GameSettings가 호출한다.
+func apply_settings() -> void:
+	_user_sensitivity = GameSettings.get_value("mouse_sensitivity")
+	_user_invert = GameSettings.get_value("invert_y")
+	_user_dash_view = GameSettings.get_value("dash_view")
+
+
 ## 마우스 이동량(픽셀)만큼 시점을 돌린다.
 func apply_look(relative: Vector2) -> void:
-	rotation.y = wrapf(rotation.y - deg_to_rad(relative.x * mouse_sensitivity), -PI, PI)
-	var vertical: float = relative.y if invert_y else -relative.y
+	var degrees_per_pixel: float = mouse_sensitivity * _user_sensitivity
+	rotation.y = wrapf(rotation.y - deg_to_rad(relative.x * degrees_per_pixel), -PI, PI)
+	var vertical: float = relative.y if invert_y != _user_invert else -relative.y
 	_spring_arm.rotation.x = clampf(
-			_spring_arm.rotation.x + deg_to_rad(vertical * mouse_sensitivity),
+			_spring_arm.rotation.x + deg_to_rad(vertical * degrees_per_pixel),
 			deg_to_rad(min_pitch), deg_to_rad(max_pitch))
 
 

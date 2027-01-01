@@ -1,8 +1,9 @@
 # RESONANCE (가제)
 
-공명으로 침묵한 세계를 탐험하는 3D 감성 어드벤처. 현재 단계: **P0 구현 완료(플레이 테스트 대기), P1 오프닝, 두 번째 퍼즐, 음악 레이어 구현**.
+공명으로 침묵한 세계를 탐험하는 3D 감성 어드벤처. 현재 단계: **P0 구현 완료(플레이 테스트 대기), P1 데모가 타이틀부터 종료 화면까지 이어짐**.
 
 - 엔진: Godot 4.8 stable (일반 버전, GDScript)
+- 플레이 테스트 방법: `docs/PLAYTEST.md`
 - 음악 규격과 교체 방법: `docs/AUDIO_DESIGN.md`
 - 기획서: `docs/GDD.md` / 작업 현황: `docs/TASKS.md` / 결정 기록: `docs/DECISIONS.md`
 
@@ -17,11 +18,12 @@
 | 이동 | W A S D |
 | 대시 (20% 빠르게) | 같은 방향을 빠르게 두 번 누르고 유지 |
 | 시점 | 마우스 |
-| 살펴보기, 연주하기 (작업실) | F |
+| 살펴보기와 돌아가기, 연주하기 (작업실) | F |
 | 오프닝 건너뛰기 | Enter 길게 누르기 |
 | 공명 | E |
 | 처음부터 다시 | R |
-| 마우스 커서 풀기 | ESC (화면을 클릭하면 다시 잡힘) |
+| 일시정지, 설정 | ESC |
+| 메뉴 | 마우스, 또는 방향키와 Enter |
 
 ## 플레이 순서
 
@@ -29,6 +31,7 @@
 1. 왼쪽 단상에 올라가 막대 가까이에서 공명하면 첫 통로가 열린다.
 2. 통로 너머에는 바닥의 홈으로 이어진 두 막대가 있다. 공명하면 먼저 울린 쪽부터 빛이 뻗는다.
 3. 두 빛이 만나는 자리가 가운데 고리 안이면 이어지고 두 번째 통로가 열린다. 어긋났다면 빛이 짧은 쪽으로 다가간다.
+4. 두 번째 통로를 지나면 종료 화면이 나온다.
 
 오프닝 없이 바로 시작하려면 `scenes/levels/p0_test.tscn`을 연 상태에서 **현재 씬 실행**(Mac ⌘R, Windows F6)을 누른다.
 
@@ -41,6 +44,8 @@
 | 이동 속도 | `Player` > Walk Speed |
 | 대시 속도, 두 번 누르는 간격 | `Player` > Dash Multiplier, Double Tap Time |
 | 문 표면 밝기 | `Gate/Glow` > Panel Ratio |
+| 구부정한 정도, 보폭, 뛸 때 뜨는 높이 | `player.tscn`의 `Musician` > Slump, Stride, Bounce |
+| 구두 소리 크기 | `player.tscn`의 `Footsteps` > Soft, Hard Volume Db |
 | 마우스 감도, 상하 반전 | `CameraRig` > Mouse Sensitivity, Invert Y |
 | 파동이 퍼지는 거리, 빠르기, 대기 시간 | `scenes/player/player.tscn`의 `ResonanceEmitter` |
 | 대시할 때 넓어지는 시야 | `CameraRig` > Dash Fov Boost (0이면 끔) |
@@ -73,5 +78,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 | E나 R이 안 먹거나 지형이 분홍색/검은색이다 | 메뉴의 **프로젝트 > 현재 프로젝트 새로고침**으로 설정을 다시 읽는다 |
 | R을 눌러도 재시작되지 않는다 | 씬 목록의 `LevelController` 노드에 스크립트 아이콘이 있는지 본다. 없으면 `scripts/systems/level_controller.gd`를 끌어다 놓는다 |
 | 클래스를 찾을 수 없다는 오류 | 위의 `--import`를 먼저 실행하거나 에디터를 다시 연다 |
-| 커서가 사라져 창을 닫기 어렵다 | ESC를 누른다 |
+| 커서가 사라져 창을 닫기 어렵다 | ESC를 누르면 일시정지되고 커서가 나온다 |
+| 전체 화면이 안 된다 | 에디터의 게임 탭 안에서는 바뀌지 않는다. 게임 탭의 창 분리 설정으로 따로 실행하거나 빌드한 게임에서 확인한다 |
+| 설정이 이상하다 | 설정 화면의 **기본값으로**를 누른다 |
 | 캐릭터가 떨어진다 | 정상. 시작 지점으로 자동 복귀한다 |

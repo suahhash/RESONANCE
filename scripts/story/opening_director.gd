@@ -16,7 +16,6 @@ signal silence_fell
 @export var piano: StudioPiano
 @export var interactables: Array[Interactable] = []
 @export var piano_spot: Interactable
-@export var window_spot: Interactable
 @export var hint: Label
 @export var skip_hint: Label
 @export var cover: ColorRect
@@ -39,11 +38,14 @@ signal silence_fell
 ## Enter를 이만큼(초) 누르고 있으면 오프닝을 건너뛴다.
 @export var skip_hold: float = 0.8
 
+const RETURN_HINT: String = "F   돌아가기"
 const MOVE_HINT: String = "W A S D   이동     마우스   둘러보기"
 
 var _has_control: bool = false
 var _has_moved: bool = false
 var _leaving: bool = false
+var _is_examining: bool = false
+var _return_asked: bool = false
 var _skip_held: float = 0.0
 var _start: Vector3
 
@@ -52,7 +54,6 @@ func _ready() -> void:
 	hint.text = ""
 	cover.show()
 	_start = player.global_position
-	window_spot.examined.connect(_on_window_examined)
 	_set_control(false)
 	_play_intro()
 
@@ -60,7 +61,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_skip(delta)
 	if not _has_control:
-		hint.text = ""
+		hint.text = RETURN_HINT if _is_examining and not _return_asked else ""
 		return
 	_has_moved = _has_moved or player.global_position.distance_to(_start) > 0.8
 	var spot: Interactable = find_spot()
@@ -71,7 +72,12 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _has_control and event.is_action_pressed(&"interact"):
+	if not event.is_action_pressed(&"interact"):
+		return
+	if _is_examining:
+		# 카메라가 다가가는 중에 눌러도 기억해 두었다가 바로 돌아간다.
+		_return_asked = true
+	elif _has_control:
 		var spot: Interactable = find_spot()
 		if spot == piano_spot:
 			_use_piano()
@@ -108,10 +114,14 @@ func _play_intro() -> void:
 
 func _examine(spot: Interactable) -> void:
 	_set_control(false)
+	_is_examining = true
+	_return_asked = false
 	spot.examine()
 	player.set_faded(true, 0.7)
 	await camera.move_to(spot.focus, 1.4)
-	await _wait(spot.hold_time)
+	while spot.stays_until_return and not _return_asked:
+		await get_tree().process_frame
+	_is_examining = false
 	player.set_faded(false, 0.9)
 	await camera.give_back(1.2)
 	_set_control(true)
@@ -175,11 +185,6 @@ func _set_control(enabled: bool) -> void:
 	_has_control = enabled and not _leaving
 	player.input_enabled = _has_control
 	rig.input_enabled = _has_control
-
-
-func _on_window_examined(times: int) -> void:
-	if times == 1:
-		room.turn_off_far_light()
 
 
 func _wait(seconds: float) -> void:

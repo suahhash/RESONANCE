@@ -2,11 +2,12 @@ extends SceneTree
 ## 화면 없이 실행하는 자동 검증. 실행 방법은 README.md 참고.
 ## 실패가 하나라도 있으면 종료 코드 1을 반환한다.
 
-const MAIN_SCENE: String = "res://scenes/story/studio.tscn"
+const MAIN_SCENE: String = "res://scenes/ui/title.tscn"
+const STUDIO_SCENE: String = "res://scenes/story/studio.tscn"
 const LEVEL_SCENE: String = "res://scenes/levels/p0_test.tscn"
 const MOVE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right"]
-const OTHER_ACTIONS: Array[StringName] = [&"resonance", &"restart", &"release_mouse", &"interact", &"skip"]
+const OTHER_ACTIONS: Array[StringName] = [&"resonance", &"restart", &"pause", &"interact", &"skip"]
 
 var _passed: int = 0
 var _failed: int = 0
@@ -25,6 +26,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 실제 플레이어의 설정 파일을 건드리지 않는다.
+	GameSettings.file_path = "user://test_settings.cfg"
+	GameSettings.reset(self)
 	_check("메인 씬 설정", ProjectSettings.get_setting("application/run/main_scene") == MAIN_SCENE)
 	for action: StringName in MOVE_ACTIONS + OTHER_ACTIONS:
 		_check("입력 정의: %s" % action,
@@ -35,6 +39,7 @@ func _run() -> void:
 	await _test_speed_and_stop()
 	await _test_dash()
 	await _test_dash_view()
+	await _test_character()
 	await _test_gate_blocks()
 	await _test_ramp()
 	await _test_fall_recovery()
@@ -60,7 +65,12 @@ func _run() -> void:
 	await _test_resonance_tail()
 	await _test_opening()
 	await _test_opening_skip()
+	_test_settings_storage()
+	await _test_settings_effect()
+	await _test_pause()
+	await _test_full_playthrough()
 
+	DirAccess.remove_absolute(GameSettings.file_path)
 	# 재생 중인 소리까지 정리한 뒤 끝낸다.
 	if is_instance_valid(_level):
 		_level.free()
@@ -146,6 +156,73 @@ func _test_dash_view() -> void:
 	_release_all()
 	await create_timer(1.2).timeout
 	_check("멈추면 시야가 돌아옴", absf(camera.fov - base) < 0.3)
+
+
+func _test_character() -> void:
+	await _reset(Vector3(0, 0.05, 14))
+	var musician: CharacterAnimator = _player.get_node("Visual/Musician") as CharacterAnimator
+	var skeleton: Skeleton3D = musician.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var steps: Array[int] = [0]
+	musician.foot_struck.connect(func(_strength: float) -> void: steps[0] += 1)
+	await _frames(60)
+	_check("주인공: 서 있을 때는 걷지도 발소리도 없음",
+			musician.get_walk_amount() < 0.01 and steps[0] == 0)
+	_check("주인공: 서 있을 때 발바닥이 바닥에 닿음",
+			absf(_lowest_sole(skeleton) - _player.global_position.y) < 0.015)
+	for speed: float in [1.7, 4.0]:
+		await _reset(Vector3(0, 0.05, 14))
+		musician = _player.get_node("Visual/Musician") as CharacterAnimator
+		skeleton = musician.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		_player.walk_speed = speed
+		Input.action_press(&"move_forward")
+		await _frames(50)
+		steps[0] = 0
+		musician.foot_struck.connect(func(_strength: float) -> void: steps[0] += 1)
+		var sunk: float = 0.0
+		var lifted: float = 0.0
+		for i: int in 120:
+			await _frames(1)
+			var height: float = _lowest_sole(skeleton) - _player.global_position.y
+			sunk = minf(sunk, height)
+			lifted = maxf(lifted, height)
+		Input.action_release(&"move_forward")
+		var expected: float = 2.0 * speed / musician.get_stride_length() * 2.0
+		var limit: float = 0.02 if speed < 2.0 else 0.08
+		_check("주인공: %.1fm/s에서 발이 묻히거나 떠다니지 않음 (%.1f ~ %.1fcm)"
+				% [speed, sunk * 100.0, lifted * 100.0], sunk > -0.015 and lifted < limit)
+		_check("주인공: %.1fm/s에서 걸음마다 발소리 (2초에 %d번)" % [speed, steps[0]],
+				absf(steps[0] - expected) <= 1.5)
+	_check("주인공: 가는 쪽을 바라봄",
+			skeleton.global_basis.z.normalized().dot(Vector3.FORWARD) > 0.99)
+	var shoes: AudioStreamPlayer3D = _player.get_node("Footsteps") as AudioStreamPlayer3D
+	_check("주인공: 구두 소리 4가지, 겹쳐도 안 끊김", shoes.max_polyphony >= 6
+			and (shoes.stream as AudioStreamRandomizer).streams_count == 4)
+	# 사라지는 동안 반투명해지면 옷 속이 비쳐 몸이 분리되어 보인다.
+	_player.set_faded(true, 0.4)
+	await _frames(12)
+	var skin: BaseMaterial3D = (musician.find_children("*", "MeshInstance3D", true, false)[0]
+			as MeshInstance3D).get_surface_override_material(0) as BaseMaterial3D
+	_check("주인공: 사라질 때 속이 비치지 않음",
+			skin.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_HASH and skin.albedo_color.a < 0.9)
+	await _frames(30)
+	_check("주인공: 다 사라지면 보이지 않음", not (_player.get_node("Visual") as Node3D).visible)
+	_player.set_faded(false, 0.2)
+	await _frames(20)
+	_check("주인공: 온전히 되돌아옴", (_player.get_node("Visual") as Node3D).visible
+			and skin.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
+			and is_equal_approx(skin.albedo_color.a, 1.0))
+
+
+## 두 발의 뒤꿈치, 앞꿈치, 발끝 가운데 가장 낮은 높이.
+func _lowest_sole(skeleton: Skeleton3D) -> float:
+	var lowest: float = INF
+	for foot: String in ["foot_L", "foot_R"]:
+		var bone: int = skeleton.find_bone(foot)
+		var pose: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(bone)
+		var ankle: float = skeleton.get_bone_global_rest(bone).origin.y
+		for point: Vector3 in [Vector3(0, -ankle, -0.046), Vector3(0, -ankle, 0.11), Vector3(0, 0.012 - ankle, 0.175)]:
+			lowest = minf(lowest, (pose * point).y)
+	return lowest
 
 
 func _test_gate_blocks() -> void:
@@ -498,7 +575,7 @@ func _open_studio() -> OpeningDirector:
 	if is_instance_valid(_level):
 		_level.free()
 	_release_all()
-	change_scene_to_file(MAIN_SCENE)
+	change_scene_to_file(STUDIO_SCENE)
 	await scene_changed
 	return current_scene.get_node("OpeningDirector") as OpeningDirector
 
@@ -536,10 +613,22 @@ func _test_opening() -> void:
 		await _press(&"interact")
 		_check("오프닝: %s 살펴보기" % spot_name,
 				spot.times_examined == 1 and not opening.has_control())
+		await create_timer(12.0).timeout
+		_check("오프닝: %s에서 F를 다시 누를 때까지 머묾" % spot_name,
+				not opening.has_control() and opening.hint.text == OpeningDirector.RETURN_HINT)
+		await _press(&"interact")
 		await _until(opening.has_control)
+		_check("오프닝: %s에서 F로 돌아옴" % spot_name,
+				opening.has_control() and spot.times_examined == 1)
 	_check("오프닝: 살펴본 뒤 조작권과 모습이 돌아옴",
 			opening.has_control() and (player.get_node("Visual") as Node3D).visible)
-	_check("오프닝: 창밖 불이 꺼짐", not (studio.get_node("Outside/LastLight") as Node3D).visible)
+	_check("오프닝: 창밖 불빛이 계속 켜져 있음",
+			(studio.get_node("Outside/LastLight") as Node3D).visible)
+	# 카메라가 다가가는 도중에 눌러도 돌아온다.
+	await _press(&"interact")
+	await _press(&"interact")
+	await _until(opening.has_control, 10.0)
+	_check("오프닝: 다가가는 중에 F를 눌러도 돌아옴", opening.has_control())
 
 	var piano: StudioPiano = studio.get_node("Piano") as StudioPiano
 	var all_keys: bool = true
@@ -575,7 +664,7 @@ func _test_opening_skip() -> void:
 	Input.action_release(&"skip")
 	await create_timer(1.5).timeout
 	_check("오프닝: Enter를 짧게 누르면 건너뛰지 않음",
-			current_scene.scene_file_path == MAIN_SCENE and not ScreenFader.is_travelling(self))
+			current_scene.scene_file_path == STUDIO_SCENE and not ScreenFader.is_travelling(self))
 	Input.action_press(&"skip")
 	await _until(func() -> bool:
 		return current_scene != null and current_scene.scene_file_path == LEVEL_SCENE, 20.0)
@@ -584,7 +673,186 @@ func _test_opening_skip() -> void:
 	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
 
 
+func _test_settings_storage() -> void:
+	GameSettings.set_value(self, "volume_music", 0.35)
+	GameSettings.set_value(self, "invert_y", true)
+	GameSettings.set_value(self, "mouse_sensitivity", 99.0)
+	_check("설정: 저장됨", GameSettings.save())
+	GameSettings.reset(self)
+	GameSettings.load_from_file()
+	_check("설정: 다시 읽어도 그대로",
+			is_equal_approx(GameSettings.get_value("volume_music"), 0.35)
+			and GameSettings.get_value("invert_y") == true)
+	_check("설정: 범위를 벗어난 값은 바로잡음",
+			is_equal_approx(GameSettings.get_value("mouse_sensitivity"), 3.0))
+	var file: FileAccess = FileAccess.open(GameSettings.file_path, FileAccess.WRITE)
+	file.store_string("[settings]\nvolume_music=\"크게\"\nvolume_sfx=-5\ninvert_y=3\n")
+	file.close()
+	GameSettings.load_from_file()
+	_check("설정: 이상한 값이 들어 있으면 기본값이나 범위 안으로",
+			is_equal_approx(GameSettings.get_value("volume_music"), 1.0)
+			and is_equal_approx(GameSettings.get_value("volume_sfx"), 0.0)
+			and GameSettings.get_value("invert_y") == false)
+	GameSettings.reset(self)
+	GameSettings.save()
+
+
+func _test_settings_effect() -> void:
+	await _reset()
+	_rig.apply_look(Vector2(100, 0))
+	var normal: float = absf(_rig.get_yaw())
+	GameSettings.set_value(self, "mouse_sensitivity", 2.0)
+	_rig.rotation.y = 0.0
+	_rig.apply_look(Vector2(100, 0))
+	_check("설정: 감도 200%면 두 배로 회전", absf(absf(_rig.get_yaw()) - normal * 2.0) < 0.001)
+	var before: float = _rig.get_pitch()
+	_rig.apply_look(Vector2(0, 20))
+	var usual: float = _rig.get_pitch() - before
+	GameSettings.set_value(self, "invert_y", true)
+	before = _rig.get_pitch()
+	_rig.apply_look(Vector2(0, 20))
+	_check("설정: 상하 반전", (_rig.get_pitch() - before) * usual < 0.0)
+	GameSettings.set_value(self, "volume_music", 0.0)
+	GameSettings.set_value(self, "volume_sfx", 0.5)
+	_check("설정: 음량이 버스에 적용됨",
+			AudioServer.is_bus_mute(AudioServer.get_bus_index("Music"))
+			and absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX")) + 6.02) < 0.1)
+	GameSettings.reset(self)
+
+
+func _test_pause() -> void:
+	await _reset()
+	current_scene = _level
+	var menu: PauseMenu = _level.get_node("PauseMenu") as PauseMenu
+	await _press(&"pause")
+	_check("일시정지: ESC로 멈춤", paused and menu.visible)
+	var at: Vector3 = _player.global_position
+	Input.action_press(&"move_forward")
+	await _frames(20)
+	await _press(&"resonance")
+	Input.action_release(&"move_forward")
+	_check("일시정지: 멈춘 동안 움직이지도 공명하지도 않음",
+			_player.global_position.distance_to(at) < 0.001 and _emitter.is_ready_to_emit())
+	var music: AudioStreamPlayer = _level.get_node("MusicDirector/Music") as AudioStreamPlayer
+	await create_timer(0.5).timeout
+	_check("일시정지: 음악과 환경음은 끊기지 않음", music.playing
+			and (_level.get_node("MusicDirector/Ambience") as AudioStreamPlayer).can_process()
+			and music.can_process() and (_emitter.get_node("Voice") as Node).can_process()
+			and (_target.get_node("Voice") as Node).can_process())
+	(menu.get_node("%OpenSettings") as Button).pressed.emit()
+	var settings: SettingsPanel = menu.get_node("%Settings") as SettingsPanel
+	_check("일시정지: 설정이 열림", settings.visible)
+	(settings.get_control("volume_ambience") as HSlider).value = 0.4
+	await _press(&"pause")
+	_check("일시정지: ESC로 설정만 닫힘", not settings.visible and menu.visible and paused)
+	GameSettings.load_from_file()
+	_check("일시정지: 바꾼 설정이 저장됨",
+			is_equal_approx(GameSettings.get_value("volume_ambience"), 0.4))
+	await _press(&"pause")
+	_check("일시정지: ESC로 계속", not paused and not menu.visible)
+	_player.global_position = Vector3(3, 0.05, 10)
+	menu.pause()
+	(menu.get_node("%Restart") as Button).pressed.emit()
+	await _frames(20)
+	_bind(current_scene as Node3D)
+	_check("일시정지: 다시 시작하면 처음 위치에서 움직일 수 있음",
+			not paused and _player.global_position.distance_to(Vector3(0, 0, 14)) < 0.2)
+	GameSettings.reset(self)
+	GameSettings.save()
+	_level.free()
+
+
+## 타이틀에서 종료 화면을 거쳐 다시 타이틀까지, 플레이어처럼 처음부터 끝까지 간다.
+func _test_full_playthrough() -> void:
+	change_scene_to_file(MAIN_SCENE)
+	await scene_changed
+	await _frames(5)
+	var title: Node = current_scene
+	_check("전체: 타이틀에서 시작이 선택되어 있음", (title.get_node("%Start") as Button).has_focus())
+	await _press_key(KEY_DOWN)
+	_check("전체: 방향키로 메뉴 이동", (title.get_node("%OpenSettings") as Button).has_focus())
+	await _press_key(KEY_UP)
+	var ringing: int = 0
+	for note: Node in title.get_node("Notes").get_children():
+		ringing += 1 if (note as AudioStreamPlayer).playing else 0
+	_check("전체: 메뉴를 옮겨도 앞 음이 끊기지 않고 겹침", ringing == 2)
+	await _press_key(KEY_ENTER)
+	await create_timer(1.8).timeout
+	_check("전체: 화면이 바뀔 때 소리도 서서히 줄어듦",
+			AudioServer.get_bus_volume_db(0) < -6.0 and _is_scene(MAIN_SCENE))
+	await _until(_is_scene.bind(STUDIO_SCENE), 30.0)
+	_check("전체: 시작하면 작업실", _is_scene(STUDIO_SCENE))
+	await _frames(3)
+	_check("전체: 새 장면은 원래 음량으로 시작", absf(AudioServer.get_bus_volume_db(0)) < 0.1)
+	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
+	Input.action_press(&"skip")
+	await _until(_is_scene.bind(LEVEL_SCENE), 30.0)
+	Input.action_release(&"skip")
+	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
+	_bind(current_scene as Node3D)
+	_check("전체: 침묵의 공간 도착", _is_scene(LEVEL_SCENE))
+
+	await _walk_to(Vector3(-10, 0, 8))
+	await _walk_to(Vector3(-10, 2, -1.5))
+	await _press(&"resonance")
+	await _until(func() -> bool: return _gate.global_position.y < -1.7)
+	_check("전체: 첫 통로가 열림", _restorer.is_passage_open)
+	await _walk_to(Vector3(-7, 0, -1.5))
+	await _walk_to(Vector3(0, 0, -8))
+	await _walk_to(Vector3(0, 0, -20))
+	await _walk_to(Vector3(0.8, 0, -29.6))
+	await _press(&"resonance")
+	var second_gate: Node3D = _level.get_node("Gate2") as Node3D
+	await _until(func() -> bool: return second_gate.global_position.y < -1.7)
+	_check("전체: 두 번째 통로가 열림", second_gate.global_position.y < -1.7)
+	await _walk_to(Vector3(0, 0, -41))
+	var ending: EndingDirector = _level.get_node("EndingDirector") as EndingDirector
+	await _walk_to(Vector3(0, 0, -48), func() -> bool: return ending.has_ended)
+	_check("전체: 통로를 지나면 엔딩", ending.has_ended and not _player.input_enabled)
+	await ending.finished
+	_check("전체: 종료 화면과 플레이 시간",
+			(ending.get_node("%EndingScreen") as Control).visible
+			and (ending.get_node("%PlayTime") as Label).text.contains("분")
+			and (ending.get_node("%ToTitle") as Button).has_focus())
+	_check("전체: 종료 화면에서는 일시정지가 열리지 않음",
+			not (_level.get_node("PauseMenu") as PauseMenu).pause())
+	await _press_key(KEY_ENTER)
+	await _until(_is_scene.bind(MAIN_SCENE), 30.0)
+	_check("전체: 타이틀로 돌아옴", _is_scene(MAIN_SCENE) and not paused)
+	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
+
+
 # --- 도우미 ---
+
+func _is_scene(path: String) -> bool:
+	return current_scene != null and current_scene.scene_file_path == path
+
+
+## 이동 키로 목표 지점까지 걸어간다. 순간 이동 없이 실제로 갈 수 있는 길인지 확인한다.
+func _walk_to(goal: Vector3, stop: Callable = Callable()) -> void:
+	for i: int in 900:
+		var offset: Vector3 = goal - _player.global_position
+		offset.y = 0.0
+		if offset.length() < 0.15 or (stop.is_valid() and stop.call()):
+			break
+		_rig.rotation.y = atan2(-offset.x, -offset.z)
+		Input.action_press(&"move_forward")
+		await physics_frame
+	Input.action_release(&"move_forward")
+	await _frames(20)
+
+
+func _press_key(key: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+	await process_frame
+
+
 
 ## 조건이 참이 될 때까지 기다린다. 너무 오래 걸리면 포기해 테스트가 멈추지 않게 한다.
 func _until(condition: Callable, limit: float = 60.0) -> void:

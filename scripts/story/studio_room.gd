@@ -4,7 +4,6 @@ extends Node3D
 
 @export var rain_window: MeshInstance3D
 @export var second_hand: Node3D
-@export var far_light: MeshInstance3D
 @export var lamps: Array[OmniLight3D] = []
 @export var window_light: Light3D
 @export var world_environment: WorldEnvironment
@@ -42,11 +41,6 @@ func quiet_down(amount_db: float, seconds: float) -> void:
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(_rain, "volume_db", _rain.volume_db + amount_db, seconds)
 	tween.tween_property(_clock, "volume_db", _clock.volume_db + amount_db, seconds)
-
-
-## 창밖 건너편의 마지막 불이 꺼진다.
-func turn_off_far_light() -> void:
-	create_tween().tween_callback(far_light.hide).set_delay(2.6)
 
 
 ## 모든 소리와 움직임이 그 자리에서 멎는다.

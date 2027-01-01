@@ -10,8 +10,8 @@ signal examined(times: int)
 @export_range(0.3, 5.0, 0.1) var reach: float = 1.5
 ## 카메라가 다가갈 위치와 방향.
 @export var focus: Node3D
-## 카메라가 머무는 시간(초).
-@export_range(0.0, 20.0, 0.1) var hold_time: float = 3.0
+## 켜져 있으면 F를 다시 누를 때까지 카메라가 머문다.
+@export var stays_until_return: bool = true
 
 var times_examined: int = 0
 
