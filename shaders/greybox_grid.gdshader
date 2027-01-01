@@ -6,9 +6,10 @@ shader_type spatial;
 global uniform vec3 wave_origin;
 global uniform float wave_radius;
 global uniform float wave_strength;
-global uniform vec3 restore_origin;
-global uniform float restore_radius;
 
+// 구역마다 재질이 달라서 색 복원도 구역별로 따로 번진다. WorldRestorer가 바꾼다.
+uniform vec3 restore_origin = vec3(0.0);
+uniform float restore_radius = 0.0;
 uniform vec3 base_color : source_color = vec3(0.42, 0.44, 0.47);
 uniform vec3 line_color : source_color = vec3(0.3, 0.32, 0.35);
 uniform vec3 restored_floor : source_color = vec3(0.15, 0.29, 0.31);

@@ -4,7 +4,7 @@ extends Node
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"restart"):
+	if event.is_action_pressed(&"restart") and not ScreenFader.is_travelling(get_tree()):
 		get_viewport().set_input_as_handled()
 		var error: Error = get_tree().reload_current_scene()
 		if error != OK:

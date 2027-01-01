@@ -28,6 +28,8 @@ extends Node3D
 
 ## 켜져 있는 동안 시야를 넓힌다. 캐릭터가 대시 상태에 맞춰 바꾼다.
 var wide_view: bool = false
+## 연출 중에는 꺼서 마우스로 시점이 돌아가지 않게 한다.
+var input_enabled: bool = true
 
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
 @onready var _camera: Camera3D = $SpringArm3D/Camera3D
@@ -49,7 +51,8 @@ func _exit_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		apply_look((event as InputEventMouseMotion).screen_relative)
+		if input_enabled:
+			apply_look((event as InputEventMouseMotion).screen_relative)
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed(&"release_mouse"):
@@ -73,6 +76,10 @@ func apply_look(relative: Vector2) -> void:
 	_spring_arm.rotation.x = clampf(
 			_spring_arm.rotation.x + deg_to_rad(vertical * mouse_sensitivity),
 			deg_to_rad(min_pitch), deg_to_rad(max_pitch))
+
+
+func get_camera() -> Camera3D:
+	return _camera
 
 
 func get_yaw() -> float:

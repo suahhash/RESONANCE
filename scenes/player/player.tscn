@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/resonance/resonance_emitter.gd" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_g3_resonance.ogg" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -45,8 +46,10 @@ mesh = SubResource("mesh_face")
 [node name="ResonanceEmitter" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("2")
+voice_stream = ExtResource("3")
 
 [node name="Voice" type="AudioStreamPlayer3D" parent="ResonanceEmitter"]
-volume_db = -4.0
+volume_db = -7.0
+bus = &"SFX"
 unit_size = 8.0
-max_polyphony = 2
+max_polyphony = 6

@@ -9,6 +9,8 @@ signal passage_opened
 ## 색이 번지기 시작하는 곳.
 @export var source: Node3D
 @export var gate: Node3D
+## 색이 돌아올 지형 재질. 구역마다 다른 재질을 쓰면 구역별로 복원된다.
+@export var materials: Array[ShaderMaterial] = []
 @export var sun: DirectionalLight3D
 @export var world_environment: WorldEnvironment
 ## 통로 너머를 밝히는 빛.
@@ -43,20 +45,12 @@ var _beyond_energy: float
 
 
 func _ready() -> void:
-	RenderingServer.global_shader_parameter_set(&"restore_radius", 0.0)
+	_set_material_parameter(&"restore_radius", 0.0)
 	_gate_voice.stream = ToneSynth.soft_tone(98.0, 3.0)
 	if puzzle == null or source == null or gate == null:
 		push_error("WorldRestorer: puzzle, source, gate를 모두 연결해야 합니다.")
 		return
 	puzzle.puzzle_solved.connect(_on_puzzle_solved)
-	if world_environment != null:
-		# 원본을 바꾸면 재시작 후에도 색이 남으므로 복사본을 쓴다.
-		_environment = world_environment.environment.duplicate() as Environment
-		world_environment.environment = _environment
-		_start_sky = _environment.background_color
-	if sun != null:
-		_start_sun = sun.light_color
-		_start_sun_energy = sun.light_energy
 	if beyond_light != null:
 		_beyond_energy = beyond_light.light_energy
 		beyond_light.light_energy = 0.0
@@ -66,7 +60,7 @@ func _physics_process(delta: float) -> void:
 	if not is_restoring:
 		return
 	_radius = minf(_radius + spread_speed * delta, spread_radius)
-	RenderingServer.global_shader_parameter_set(&"restore_radius", _radius)
+	_set_material_parameter(&"restore_radius", _radius)
 	_apply_atmosphere(smoothstep(0.0, 1.0, _radius / spread_radius))
 	if not is_passage_open and _radius >= _gate_distance:
 		_open_passage()
@@ -79,7 +73,15 @@ func _on_puzzle_solved(_puzzle_id: StringName) -> void:
 		return
 	is_restoring = true
 	_gate_distance = source.global_position.distance_to(gate.global_position)
-	RenderingServer.global_shader_parameter_set(&"restore_origin", source.global_position)
+	_set_material_parameter(&"restore_origin", source.global_position)
+	# 앞 구역이 바꾼 하늘과 햇빛에서 이어서 변하도록 지금 값을 기억한다.
+	# 씬의 Environment는 "씬에 로컬" 설정이라 재시작하면 원래대로 돌아온다.
+	if world_environment != null:
+		_environment = world_environment.environment
+		_start_sky = _environment.background_color
+	if sun != null:
+		_start_sun = sun.light_color
+		_start_sun_energy = sun.light_energy
 
 
 func _open_passage() -> void:
@@ -93,6 +95,11 @@ func _open_passage() -> void:
 		tween.parallel().tween_property(
 				beyond_light, "light_energy", _beyond_energy, gate_open_time)
 	passage_opened.emit()
+
+
+func _set_material_parameter(parameter: StringName, value: Variant) -> void:
+	for material: ShaderMaterial in materials:
+		material.set_shader_parameter(parameter, value)
 
 
 func _apply_atmosphere(amount: float) -> void:

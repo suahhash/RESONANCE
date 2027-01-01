@@ -2,10 +2,11 @@ extends SceneTree
 ## 화면 없이 실행하는 자동 검증. 실행 방법은 README.md 참고.
 ## 실패가 하나라도 있으면 종료 코드 1을 반환한다.
 
-const MAIN_SCENE: String = "res://scenes/levels/p0_test.tscn"
+const MAIN_SCENE: String = "res://scenes/story/studio.tscn"
+const LEVEL_SCENE: String = "res://scenes/levels/p0_test.tscn"
 const MOVE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right"]
-const OTHER_ACTIONS: Array[StringName] = [&"resonance", &"restart", &"release_mouse"]
+const OTHER_ACTIONS: Array[StringName] = [&"resonance", &"restart", &"release_mouse", &"interact", &"skip"]
 
 var _passed: int = 0
 var _failed: int = 0
@@ -48,9 +49,24 @@ func _run() -> void:
 	await _test_no_duplicate_reward()
 	await _test_silent_progress()
 	await _test_linked_glow()
+	await _test_echo_sides()
+	await _test_echo_link()
+	await _test_regions_are_separate()
+	await _test_checkpoint()
+	await _test_music_layers()
+	await _test_progress_without_music()
 	await _test_hint()
 	await _test_restart()
+	await _test_resonance_tail()
+	await _test_opening()
+	await _test_opening_skip()
 
+	# 재생 중인 소리까지 정리한 뒤 끝낸다.
+	if is_instance_valid(_level):
+		_level.free()
+	if current_scene != null:
+		current_scene.free()
+	await create_timer(0.3).timeout
 	print("\n결과: 통과 %d / 실패 %d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
@@ -313,10 +329,122 @@ func _test_linked_glow() -> void:
 	_check("문이 내려가면 문의 빛이 꺼짐", gate_light.light_energy < 0.01)
 
 
+## 먼저 울린 쪽의 반대로 시간차가 나는지, 한쪽만 울리면 이어지지 않는지 본다.
+func _test_echo_sides() -> void:
+	var gaps: Array[float] = []
+	var link: ResonanceLink
+	# 낮은 소리 쪽으로 치우친 자리, 높은 소리 쪽으로 치우친 자리.
+	for offset: float in [-2.0, 2.0]:
+		await _reset(_on_link_axis(offset), true)
+		link = _level.get_node("Link") as ResonanceLink
+		link.met.connect(func(gap: float) -> void: gaps.append(gap))
+		_emitter.try_emit()
+		await _frames(150)
+		_check("한쪽에 치우치면 이어지지 않음 (%+.0fm)" % offset,
+				not link.is_linked
+				and (_level.get_node("Puzzle2") as PuzzleController).state == PuzzleController.State.UNSOLVED)
+	_check("시간차가 치우친 방향을 알려 줌", gaps.size() == 2 and gaps[0] > 0.5 and gaps[1] < -0.5)
+	await _reset(Vector3(-5, 0.05, -23), true)
+	link = _level.get_node("Link") as ResonanceLink
+	var met_count: Array[int] = [0]
+	link.met.connect(func(_gap: float) -> void: met_count[0] += 1)
+	_emitter.try_emit()
+	await _frames(150)
+	_check("한쪽만 울리면 만나지 않음", met_count[0] == 0 and not link.is_linked)
+
+
+func _test_echo_link() -> void:
+	# 한가운데뿐 아니라, 두 대상에서 같은 거리인 선 위라면 떨어져 있어도 된다.
+	for along: float in [0.0, 5.0]:
+		await _reset(_on_link_bisector(along), true)
+		var link: ResonanceLink = _level.get_node("Link") as ResonanceLink
+		var restorer: WorldRestorer = _level.get_node("WorldRestorer2") as WorldRestorer
+		var count: Array[int] = [0, 0]
+		link.linked.connect(func() -> void: count[0] += 1)
+		restorer.passage_opened.connect(func() -> void: count[1] += 1)
+		for i: int in 3:
+			_emitter.try_emit()
+			await _frames(150)
+		_check("같은 거리에서 공명하면 이어짐 (중심에서 %.0fm)" % along, link.is_linked)
+		_check("연결과 개방은 각각 1번", count[0] == 1 and count[1] == 1)
+	_player.set_physics_process(true)
+	_player.global_position = Vector3(0, 0.05, -41)
+	await _frames(5)
+	await _move([&"move_forward"], 120)
+	_check("두 번째 통로를 걸어서 통과", _player.global_position.z < -45.5)
+
+
+func _test_regions_are_separate() -> void:
+	await _reset(Vector3(-10, 2.05, -1))
+	var first: ShaderMaterial = _restorer.materials[0]
+	var second: ShaderMaterial = (_level.get_node("WorldRestorer2") as WorldRestorer).materials[0]
+	_emitter.try_emit()
+	await _frames(200)
+	_check("첫 퍼즐은 첫 구역에만 색을 돌려줌",
+			first.get_shader_parameter(&"restore_radius") > 5.0
+			and is_zero_approx(second.get_shader_parameter(&"restore_radius")))
+
+
+func _test_checkpoint() -> void:
+	await _reset(Vector3(0, 0.05, -15))
+	_player.global_position = Vector3(30, 1, -30)
+	await _frames(150)
+	_check("통로를 지난 뒤 떨어지면 통로 앞으로 복귀",
+			_player.global_position.distance_to(Vector3(0, 0, -15)) < 0.3)
+
+
+func _test_music_layers() -> void:
+	for bus: String in ["Music", "Ambience", "SFX"]:
+		_check("오디오 버스: %s" % bus, AudioServer.get_bus_index(bus) > 0)
+	await _reset(Vector3(-10, 2.05, -1))
+	var music: MusicDirector = _level.get_node("MusicDirector") as MusicDirector
+	var ids: Array[StringName] = [&"first_voice", &"low_voice", &"high_voice"]
+	var lengths_match: bool = true
+	for layer: MusicLayer in music.layers:
+		lengths_match = lengths_match and absf(layer.stream.get_length() - 32.0) < 0.005
+	_check("음악 레이어 3개, 길이가 모두 32초", music.layers.size() == 3 and lengths_match)
+	_check("처음에는 음악이 들리지 않음", ids.all(func(id: StringName) -> bool:
+		return not music.is_layer_active(id) and is_zero_approx(music.get_layer_level(id))))
+	_check("음악은 소리 없이 미리 재생 중", (music.get_node("Music") as AudioStreamPlayer).playing)
+	var count: Array[int] = [0]
+	music.layer_activated.connect(func(_id: StringName) -> void: count[0] += 1)
+	music.fade_time = 0.3
+	for i: int in 3:
+		_emitter.try_emit()
+		await _frames(100)
+	await create_timer(0.5).timeout
+	_check("첫 퍼즐을 풀면 첫 레이어만 켜짐", count[0] == 1
+			and is_equal_approx(music.get_layer_level(&"first_voice"), 1.0)
+			and is_zero_approx(music.get_layer_level(&"low_voice")))
+	_player.set_physics_process(false)
+	_player.global_position = _on_link_bisector(0.0)
+	await _frames(5)
+	for i: int in 3:
+		_emitter.try_emit()
+		await _frames(150)
+	await create_timer(0.5).timeout
+	_check("둘째 퍼즐을 풀면 두 레이어가 더해짐", count[0] == 3
+			and ids.all(func(id: StringName) -> bool:
+				return is_equal_approx(music.get_layer_level(id), 1.0)))
+	_check("음악 재생기는 늘어나지 않음",
+			_level.find_children("*", "AudioStreamPlayer", true, false).size() == 4)
+
+
+func _test_progress_without_music() -> void:
+	var bus: int = AudioServer.get_bus_index("Music")
+	AudioServer.set_bus_mute(bus, true)
+	await _reset(Vector3(-10, 2.05, -1))
+	_level.get_node("MusicDirector").free()
+	_emitter.try_emit()
+	await _frames(200)
+	_check("음악이 아예 없어도 진행됨", _restorer.is_passage_open)
+	AudioServer.set_bus_mute(bus, false)
+
+
 func _test_hint() -> void:
 	await _reset()
 	var hint: ControlHint = _level.get_node("UI/ControlHint") as ControlHint
-	_check("처음에는 이동 안내", hint.text == hint.move_text)
+	_check("오프닝에서 배운 이동은 다시 안내하지 않음", hint.text == "")
 	await _move([&"move_forward"], 60)
 	_check("움직이면 공명 안내", hint.text == hint.resonance_text)
 	_emitter.try_emit()
@@ -340,6 +468,7 @@ func _test_restart() -> void:
 			and _puzzle.state == PuzzleController.State.UNSOLVED
 			and not _restorer.is_passage_open
 			and is_equal_approx(_gate.global_position.y, 1.75)
+			and not (_level.get_node("MusicDirector") as MusicDirector).is_layer_active(&"first_voice")
 			and _player.global_position.distance_to(Vector3(0, 0, 14)) < 0.2
 			and absf(environment.background_color.r - 0.43) < 0.01)
 	_emitter.try_emit()
@@ -351,11 +480,132 @@ func _test_restart() -> void:
 	current_scene = null
 
 
+## 쿨다운마다 연달아 울려도 앞 소리가 잘리지 않고, 모두 피아노 음원인지 본다.
+func _test_resonance_tail() -> void:
+	await _reset()
+	var heard: Dictionary[String, bool] = {}
+	for path: String in ["Player/ResonanceEmitter", "FirstVoice", "LowVoice", "HighVoice"]:
+		var voice: AudioStreamPlayer3D = _level.get_node(path + "/Voice") as AudioStreamPlayer3D
+		_check("%s: 피아노 소리" % path,
+				voice.stream != null and voice.stream.resource_path.contains("temp_piano_"))
+		heard[voice.stream.resource_path] = true
+		_check("%s: 겹쳐 울려도 잘리지 않음" % path,
+				voice.max_polyphony >= ceili(voice.stream.get_length() / _emitter.cooldown))
+	_check("네 소리의 음이 모두 다름", heard.size() == 4)
+
+
+func _open_studio() -> OpeningDirector:
+	if is_instance_valid(_level):
+		_level.free()
+	_release_all()
+	change_scene_to_file(MAIN_SCENE)
+	await scene_changed
+	return current_scene.get_node("OpeningDirector") as OpeningDirector
+
+
+func _test_opening() -> void:
+	# 연출을 빨리 돌려 확인한다.
+	Engine.time_scale = 6.0
+	var opening: OpeningDirector = await _open_studio()
+	var studio: Node = current_scene
+	var room: StudioRoom = studio.get_node("Room") as StudioRoom
+	var player: PlayerController = studio.get_node("Player") as PlayerController
+	var rig: CameraRig = studio.get_node("CameraRig") as CameraRig
+	var start: Vector3 = player.global_position
+	_check("오프닝: 생활음이 들림", not room.is_silent())
+	Input.action_press(&"move_forward")
+	await _frames(40)
+	Input.action_release(&"move_forward")
+	_check("오프닝: 연출 중에는 움직이지 않음", Vector2(player.global_position.x - start.x,
+			player.global_position.z - start.z).length() < 0.05)
+	await opening.control_given
+	_check("오프닝: 조작권과 카메라가 돌아옴", player.input_enabled and rig.input_enabled
+			and studio.get_viewport().get_camera_3d() == rig.get_camera())
+	_check("오프닝: 작업실에서는 공명할 수 없음",
+			not (player.get_node("ResonanceEmitter") as ResonanceEmitter).try_emit())
+	Input.action_press(&"move_forward")
+	await _frames(30)
+	Input.action_release(&"move_forward")
+	_check("오프닝: 이제 움직임", player.global_position.distance_to(start) > 0.3)
+
+	for spot_name: String in ["Window", "Desk", "EmptyChair"]:
+		var spot: Interactable = studio.get_node("Spots/" + spot_name) as Interactable
+		player.global_position = spot.global_position + Vector3(0, 0.02, 0) \
+				+ (Vector3(0.7, 0, -0.5) if spot_name == "EmptyChair" else Vector3(-0.6, 0, 0.6))
+		await _frames(10)
+		await _press(&"interact")
+		_check("오프닝: %s 살펴보기" % spot_name,
+				spot.times_examined == 1 and not opening.has_control())
+		await _until(opening.has_control)
+	_check("오프닝: 살펴본 뒤 조작권과 모습이 돌아옴",
+			opening.has_control() and (player.get_node("Visual") as Node3D).visible)
+	_check("오프닝: 창밖 불이 꺼짐", not (studio.get_node("Outside/LastLight") as Node3D).visible)
+
+	var piano: StudioPiano = studio.get_node("Piano") as StudioPiano
+	var all_keys: bool = true
+	for note: Vector2 in piano.phrase_notes:
+		all_keys = all_keys and piano.get_key(int(note.y)) != null
+	_check("오프닝: 연주할 건반이 모두 있음", all_keys and piano.get_key(piano.last_note) != null)
+	player.global_position = Vector3(-1.75, 0.02, -0.9)
+	await _frames(10)
+	await _press(&"interact")
+	await _until(opening.has_control)
+	_check("오프닝: 첫 연주 뒤에는 아직 소리가 남아 있음", opening.has_control() and not room.is_silent())
+	var silences: Array[int] = [0]
+	opening.silence_fell.connect(func() -> void: silences[0] += 1)
+	await _press(&"interact")
+	await opening.silence_fell
+	_check("오프닝: 한 음에 비와 시계가 멎음", room.is_silent() and not room.is_time_flowing)
+	await scene_changed
+	_check("오프닝: 침묵의 공간으로 이동", current_scene.scene_file_path == LEVEL_SCENE and silences[0] == 1)
+	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
+	_check("오프닝: 화면이 밝아지고 가림막이 사라짐", not ScreenFader.is_travelling(self))
+	_check("오프닝: 도착하면 조작과 공명이 가능",
+			(current_scene.get_node("Player") as PlayerController).input_enabled
+			and (current_scene.get_node("Player/ResonanceEmitter") as ResonanceEmitter).try_emit())
+	Engine.time_scale = 1.0
+	current_scene.free()
+
+
+func _test_opening_skip() -> void:
+	# 누르는 시간을 재는 검사라 정상 속도로 돌린다.
+	var opening: OpeningDirector = await _open_studio()
+	Input.action_press(&"skip")
+	await create_timer(opening.skip_hold * 0.5).timeout
+	Input.action_release(&"skip")
+	await create_timer(1.5).timeout
+	_check("오프닝: Enter를 짧게 누르면 건너뛰지 않음",
+			current_scene.scene_file_path == MAIN_SCENE and not ScreenFader.is_travelling(self))
+	Input.action_press(&"skip")
+	await _until(func() -> bool:
+		return current_scene != null and current_scene.scene_file_path == LEVEL_SCENE, 20.0)
+	Input.action_release(&"skip")
+	_check("오프닝: Enter를 길게 누르면 건너뜀", current_scene.scene_file_path == LEVEL_SCENE)
+	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
+
+
 # --- 도우미 ---
+
+## 조건이 참이 될 때까지 기다린다. 너무 오래 걸리면 포기해 테스트가 멈추지 않게 한다.
+func _until(condition: Callable, limit: float = 60.0) -> void:
+	var deadline: int = Time.get_ticks_msec() + int(limit * 1000.0)
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await process_frame
+
 
 ## 대상에서 수평으로 distance만큼 떨어진 허공. 물리를 멈춰 떨어지지 않게 쓴다.
 func _beside_target(distance: float) -> Vector3:
 	return _target.global_position + Vector3(0, 0, 1) * distance
+
+
+## 두 소리를 잇는 선 위에서 중심으로부터 offset만큼 떨어진 곳. +가 높은 소리 쪽.
+func _on_link_axis(offset: float) -> Vector3:
+	return Vector3(-1, 0.0, -32) + Vector3(0.8, 0, -0.6) * offset
+
+
+## 두 소리에서 같은 거리인 선 위에서 중심으로부터 distance만큼 떨어진 곳.
+func _on_link_bisector(distance: float) -> Vector3:
+	return Vector3(-1, 0.0, -32) + Vector3(0.6, 0, 0.8) * distance
 
 
 func _press(action: StringName) -> void:
@@ -370,7 +620,7 @@ func _reset(at: Vector3 = Vector3.INF, frozen: bool = false) -> void:
 	_release_all()
 	if is_instance_valid(_level):
 		_level.free()
-	_level = (load(MAIN_SCENE) as PackedScene).instantiate() as Node3D
+	_level = (load(LEVEL_SCENE) as PackedScene).instantiate() as Node3D
 	root.add_child(_level)
 	_bind(_level)
 	if at.is_finite():

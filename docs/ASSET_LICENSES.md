@@ -1,0 +1,12 @@
+# 에셋 출처와 권리
+
+| 에셋 | 종류 | 만든 방법 | 외부 재료 | 공개용 여부 |
+|---|---|---|---|---|
+| `assets/audio/music/temp_*.ogg` | 임시 음악 | `tools/make_temp_music.py`가 수식으로 합성 (2027-01-01) | 없음 | 임시. 정식 곡으로 교체 예정 |
+| `assets/audio/ambience/temp_silence_air.ogg` | 임시 환경음 | 위와 같음 | 없음 | 임시 |
+| `assets/audio/studio/temp_*.ogg` | 임시 빗소리, 시계, 피아노, 종이, 나무 소리 | `tools/make_temp_studio_audio.py`가 수식으로 합성 (2027-01-01) | 없음. 선율도 새로 만든 것 | 임시 |
+| `assets/audio/voices/temp_piano_*.ogg` | 막대와 공명의 임시 피아노 소리 | `tools/make_temp_voices.py`가 수식으로 합성 (2027-01-01) | 없음 | 임시 |
+| 문의 소리 | 임시 효과음 | `scripts/systems/tone_synth.gd`가 실행 중에 합성 | 없음 | 임시 |
+| 지형, 캐릭터, 막대, 작업실 가구 | 도형 | Godot 기본 도형과 직접 작성한 셰이더 | 없음 | 임시 |
+
+Godot 엔진은 MIT 라이선스다. 배포할 때 엔진의 저작권 고지를 포함해야 한다.

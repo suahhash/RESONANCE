@@ -1,8 +1,9 @@
 # RESONANCE (가제)
 
-공명으로 침묵한 세계를 탐험하는 3D 감성 어드벤처. 현재 단계: **P0 기술 프로토타입 구현 완료, 플레이 테스트(검토 2) 대기**.
+공명으로 침묵한 세계를 탐험하는 3D 감성 어드벤처. 현재 단계: **P0 구현 완료(플레이 테스트 대기), P1 오프닝, 두 번째 퍼즐, 음악 레이어 구현**.
 
 - 엔진: Godot 4.8 stable (일반 버전, GDScript)
+- 음악 규격과 교체 방법: `docs/AUDIO_DESIGN.md`
 - 기획서: `docs/GDD.md` / 작업 현황: `docs/TASKS.md` / 결정 기록: `docs/DECISIONS.md`
 
 ## 실행
@@ -16,9 +17,20 @@
 | 이동 | W A S D |
 | 대시 (20% 빠르게) | 같은 방향을 빠르게 두 번 누르고 유지 |
 | 시점 | 마우스 |
+| 살펴보기, 연주하기 (작업실) | F |
+| 오프닝 건너뛰기 | Enter 길게 누르기 |
 | 공명 | E |
 | 처음부터 다시 | R |
 | 마우스 커서 풀기 | ESC (화면을 클릭하면 다시 잡힘) |
+
+## 플레이 순서
+
+0. 작업실을 둘러보고 피아노를 두 번 연주하면 침묵의 공간으로 넘어간다.
+1. 왼쪽 단상에 올라가 막대 가까이에서 공명하면 첫 통로가 열린다.
+2. 통로 너머에는 바닥의 홈으로 이어진 두 막대가 있다. 공명하면 먼저 울린 쪽부터 빛이 뻗는다.
+3. 두 빛이 만나는 자리가 가운데 고리 안이면 이어지고 두 번째 통로가 열린다. 어긋났다면 빛이 짧은 쪽으로 다가간다.
+
+오프닝 없이 바로 시작하려면 `scenes/levels/p0_test.tscn`을 연 상태에서 **현재 씬 실행**(Mac ⌘R, Windows F6)을 누른다.
 
 ## 자주 만지는 수치
 
@@ -33,7 +45,11 @@
 | 파동이 퍼지는 거리, 빠르기, 대기 시간 | `scenes/player/player.tscn`의 `ResonanceEmitter` |
 | 대시할 때 넓어지는 시야 | `CameraRig` > Dash Fov Boost (0이면 끔) |
 | 막대를 깨울 수 있는 거리와 높이 차이 | `FirstVoice` > Activation Radius, Activation Height |
-| 대상의 음높이, 빛 색 | `FirstVoice` > Tone Hz, Glow Color |
+| 두 번째 퍼즐의 난이도 | `Link` > Tolerance (클수록 쉽고 고리도 커진다) |
+| 음악이 커지는 시간, 레이어별 음량 | `MusicDirector` > Fade Time, Layers |
+| 침묵의 바람 소리 크기 | `MusicDirector` > Ambience Volume Db |
+| 오프닝의 길이와 속도 | `studio.tscn`의 `OpeningDirector` > Timing |
+| 막대의 소리, 빛 색 | `FirstVoice` > Voice Stream, Glow Color |
 | 색이 번지는 속도, 복원 후 하늘과 햇빛 | `WorldRestorer` |
 
 ## 자동 테스트
@@ -44,7 +60,7 @@ Mac 터미널에서, Godot이 응용 프로그램 폴더에 있을 때:
 cd ~/RESONANCE
 GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 "$GODOT" --headless --path . --import
-"$GODOT" --headless --path . --script res://tests/run_tests.gd
+"$GODOT" --headless --fixed-fps 60 --path . --script res://tests/run_tests.gd
 ```
 
 `실패 0`이면 정상이다. 화면 품질, 조작감, 소리는 이 테스트로 확인되지 않는다.

@@ -1,0 +1,1611 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/opening_director.gd" id="director"]
+[ext_resource type="Script" path="res://scripts/story/studio_room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/story/studio_piano.gd" id="piano"]
+[ext_resource type="Script" path="res://scripts/story/interactable.gd" id="spot"]
+[ext_resource type="Script" path="res://scripts/story/story_camera.gd" id="cam"]
+[ext_resource type="Script" path="res://scripts/systems/level_controller.gd" id="level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="rig"]
+[ext_resource type="Shader" path="res://shaders/rain_window.gdshader" id="rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio/temp_rain.ogg" id="a_rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio/temp_clock.ogg" id="a_clock"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio/temp_piano_phrase.ogg" id="a_piano_phrase"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio/temp_piano_last_note.ogg" id="a_piano_last_note"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio/temp_paper.ogg" id="a_paper"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio/temp_wood.ogg" id="a_wood"]
+
+[sub_resource type="StandardMaterial3D" id="m_wall"]
+albedo_color = Color(0.25, 0.28, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="m_floor"]
+albedo_color = Color(0.15, 0.145, 0.15, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="m_trim"]
+albedo_color = Color(0.12, 0.13, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m_wood"]
+albedo_color = Color(0.24, 0.17, 0.13, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="m_piano"]
+albedo_color = Color(0.085, 0.08, 0.085, 1)
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="m_ivory"]
+albedo_color = Color(0.8, 0.79, 0.75, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="m_ebony"]
+albedo_color = Color(0.03, 0.03, 0.035, 1)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="m_paper"]
+albedo_color = Color(0.72, 0.72, 0.7, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="m_metal"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="m_night"]
+albedo_color = Color(0.05, 0.06, 0.08, 1)
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="m_shade"]
+albedo_color = Color(1, 0.78, 0.5, 1)
+emission_enabled = true
+emission = Color(1, 0.78, 0.5, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="m_far"]
+albedo_color = Color(1, 0.72, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.72, 0.4, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="m_face"]
+albedo_color = Color(0.55, 0.58, 0.6, 1)
+emission_enabled = true
+emission = Color(0.55, 0.58, 0.6, 1)
+emission_energy_multiplier = 0.12
+
+[sub_resource type="ShaderMaterial" id="m_rain"]
+shader = ExtResource("rain")
+
+[sub_resource type="Environment" id="env"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.05, 0.065, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.6, 0.75, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+
+[sub_resource type="BoxMesh" id="g0"]
+material = SubResource("m_trim")
+size = Vector3(1, 2.1, 0.06)
+
+[sub_resource type="BoxMesh" id="g1"]
+material = SubResource("m_trim")
+size = Vector3(2.4, 0.06, 0.3)
+
+[sub_resource type="BoxMesh" id="g2"]
+material = SubResource("m_trim")
+size = Vector3(0.06, 1.5, 0.08)
+
+[sub_resource type="BoxMesh" id="g3"]
+material = SubResource("m_trim")
+size = Vector3(2.2, 0.06, 0.08)
+
+[sub_resource type="BoxMesh" id="g4"]
+material = SubResource("m_trim")
+size = Vector3(0.04, 0.14, 8)
+
+[sub_resource type="QuadMesh" id="g5"]
+material = SubResource("m_rain")
+size = Vector2(2.2, 1.5)
+
+[sub_resource type="BoxMesh" id="g6"]
+material = SubResource("m_night")
+size = Vector3(16, 12, 0.4)
+
+[sub_resource type="BoxMesh" id="g7"]
+material = SubResource("m_trim")
+size = Vector3(0.8, 1.1, 0.05)
+
+[sub_resource type="BoxMesh" id="g8"]
+material = SubResource("m_far")
+size = Vector3(0.8, 1.1, 0.05)
+
+[sub_resource type="CylinderMesh" id="g9"]
+material = SubResource("m_metal")
+top_radius = 0.24
+bottom_radius = 0.24
+height = 0.05
+
+[sub_resource type="CylinderMesh" id="g10"]
+material = SubResource("m_face")
+top_radius = 0.21
+bottom_radius = 0.21
+height = 0.052
+
+[sub_resource type="BoxMesh" id="g11"]
+material = SubResource("m_ebony")
+size = Vector3(0.02, 0.11, 0.008)
+
+[sub_resource type="BoxMesh" id="g12"]
+material = SubResource("m_ebony")
+size = Vector3(0.014, 0.17, 0.008)
+
+[sub_resource type="BoxMesh" id="g13"]
+material = SubResource("m_ebony")
+size = Vector3(0.007, 0.19, 0.005)
+
+[sub_resource type="BoxMesh" id="g14"]
+material = SubResource("m_piano")
+size = Vector3(1.56, 0.04, 0.5)
+
+[sub_resource type="BoxMesh" id="g15"]
+material = SubResource("m_piano")
+size = Vector3(0.07, 0.16, 0.34)
+
+[sub_resource type="BoxMesh" id="g16"]
+material = SubResource("m_piano")
+size = Vector3(0.07, 0.6, 0.07)
+
+[sub_resource type="BoxMesh" id="g17"]
+material = SubResource("m_piano")
+size = Vector3(0.7, 0.28, 0.02)
+
+[sub_resource type="BoxMesh" id="g18"]
+material = SubResource("m_ivory")
+size = Vector3(0.0445071, 0.024, 0.19)
+
+[sub_resource type="BoxMesh" id="g19"]
+material = SubResource("m_ebony")
+size = Vector3(0.0263214, 0.024, 0.115)
+
+[sub_resource type="BoxMesh" id="g20"]
+material = SubResource("m_paper")
+size = Vector3(0.24, 0.32, 0.004)
+
+[sub_resource type="BoxMesh" id="g21"]
+material = SubResource("m_piano")
+size = Vector3(0.05, 0.44, 0.05)
+
+[sub_resource type="BoxMesh" id="g22"]
+material = SubResource("m_wood")
+size = Vector3(0.42, 0.5, 0.04)
+
+[sub_resource type="BoxMesh" id="g23"]
+material = SubResource("m_wood")
+size = Vector3(0.04, 0.45, 0.04)
+
+[sub_resource type="BoxMesh" id="g24"]
+material = SubResource("m_wood")
+size = Vector3(0.05, 0.73, 0.05)
+
+[sub_resource type="CylinderMesh" id="g25"]
+material = SubResource("m_metal")
+top_radius = 0.09
+bottom_radius = 0.1
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="g26"]
+material = SubResource("m_metal")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.4
+
+[sub_resource type="CylinderMesh" id="g27"]
+material = SubResource("m_shade")
+top_radius = 0.07
+bottom_radius = 0.15
+height = 0.17
+
+[sub_resource type="BoxMesh" id="g28"]
+material = SubResource("m_paper")
+size = Vector3(0.24, 0.003, 0.33)
+
+[sub_resource type="BoxMesh" id="g29"]
+material = SubResource("m_ebony")
+size = Vector3(0.2, 0.0008, 0.0012)
+
+[sub_resource type="BoxMesh" id="g30"]
+material = SubResource("m_ebony")
+size = Vector3(0.009, 0.0012, 0.006)
+
+[sub_resource type="SphereMesh" id="g31"]
+material = SubResource("m_paper")
+radius = 0.055
+height = 0.1
+radial_segments = 6
+rings = 3
+
+[sub_resource type="CylinderMesh" id="piano_lamp_stem"]
+material = SubResource("m_metal")
+top_radius = 0.01
+bottom_radius = 0.01
+height = 0.28
+
+[sub_resource type="BoxMesh" id="piano_lamp_shade"]
+material = SubResource("m_shade")
+size = Vector3(0.3, 0.05, 0.1)
+
+[node name="Studio" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+use_collision = true
+size = Vector3(7.4, 0.2, 8.4)
+material = SubResource("m_floor")
+
+[node name="Ceiling" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+use_collision = true
+size = Vector3(7.4, 0.2, 8.4)
+material = SubResource("m_trim")
+
+[node name="WallWest" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.5, 0)
+use_collision = true
+size = Vector3(0.2, 3, 8.4)
+material = SubResource("m_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.5, 0)
+use_collision = true
+size = Vector3(0.2, 3, 8.4)
+material = SubResource("m_wall")
+
+[node name="WallSouth" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4.1)
+use_collision = true
+size = Vector3(7.4, 3, 0.2)
+material = SubResource("m_wall")
+
+[node name="WallNorthA" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.5, -4.1)
+use_collision = true
+size = Vector3(4.2, 3, 0.2)
+material = SubResource("m_wall")
+
+[node name="WallNorthB" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.5, -4.1)
+use_collision = true
+size = Vector3(1, 3, 0.2)
+material = SubResource("m_wall")
+
+[node name="WallNorthC" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.475, -4.1)
+use_collision = true
+size = Vector3(2.2, 0.95, 0.2)
+material = SubResource("m_wall")
+
+[node name="WallNorthD" type="CSGBox3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.725, -4.1)
+use_collision = true
+size = Vector3(2.2, 0.55, 0.2)
+material = SubResource("m_wall")
+
+[node name="Door" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.05, 3.98)
+mesh = SubResource("g0")
+
+[node name="Sill" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.95, -3.92)
+mesh = SubResource("g1")
+
+[node name="FrameV" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.7, -4.06)
+mesh = SubResource("g2")
+
+[node name="FrameH" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.45, -4.06)
+mesh = SubResource("g3")
+
+[node name="BaseWest" type="MeshInstance3D" parent="Shell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.48, 0.07, 0)
+mesh = SubResource("g4")
+
+[node name="Room" type="Node3D" parent="." node_paths=PackedStringArray("rain_window", "second_hand", "far_light", "lamps", "window_light", "world_environment")]
+script = ExtResource("room")
+rain_window = NodePath("../RainGlass")
+second_hand = NodePath("../WallClock/SecondHand")
+far_light = NodePath("../Outside/LastLight")
+lamps = [NodePath("../Desk/LampLight"), NodePath("../Piano/LampLight")]
+window_light = NodePath("../WindowLight")
+world_environment = NodePath("../WorldEnvironment")
+
+[node name="Rain" type="AudioStreamPlayer" parent="Room"]
+stream = ExtResource("a_rain")
+volume_db = 4.0
+bus = &"Ambience"
+
+[node name="Clock" type="AudioStreamPlayer3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 2.25, -3.9)
+stream = ExtResource("a_clock")
+volume_db = 2.0
+unit_size = 5.0
+bus = &"Ambience"
+
+[node name="RainGlass" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.7, -4.1)
+mesh = SubResource("g5")
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="Facade" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, -13)
+mesh = SubResource("g6")
+
+[node name="DarkWindow0" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 4.2, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow1" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 4.2, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow2" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.2, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow3" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 4.2, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow4" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.1, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow5" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.1, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow6" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.1, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow7" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.1, -12.78)
+mesh = SubResource("g7")
+
+[node name="DarkWindow8" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, -1.1, -12.78)
+mesh = SubResource("g7")
+
+[node name="LastLight" type="MeshInstance3D" parent="Outside"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.9, -12.77)
+mesh = SubResource("g8")
+
+[node name="WindowLight" type="SpotLight3D" parent="."]
+transform = Transform3D(-0.968392, -0.106011, 0.225785, 0, 0.90519, 0.425008, -0.249434, 0.411574, -0.876578, 1.9, 3.2, -6.2)
+light_color = Color(0.55, 0.7, 0.95, 1)
+light_energy = 5.0
+shadow_enabled = true
+spot_range = 14.0
+spot_angle = 38.0
+
+[node name="WallClock" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 2.25, -3.97)
+
+[node name="Body" type="MeshInstance3D" parent="WallClock"]
+transform = Transform3D(1, 0, 0, 0, 6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0, 0)
+mesh = SubResource("g9")
+
+[node name="Face" type="MeshInstance3D" parent="WallClock"]
+transform = Transform3D(1, 0, 0, 0, 6.12323e-17, -1, 0, 1, 6.12323e-17, 0, 0, 0.004)
+mesh = SubResource("g10")
+
+[node name="HourHand" type="MeshInstance3D" parent="WallClock"]
+transform = Transform3D(0.819152, -0.573576, 0, 0.573576, 0.819152, 0, 0, 0, 1, -0.03, 0.045, 0.036)
+mesh = SubResource("g11")
+
+[node name="MinuteHand" type="MeshInstance3D" parent="WallClock"]
+transform = Transform3D(-0.939693, 0.34202, 0, -0.34202, -0.939693, 0, 0, 0, 1, 0.03, -0.075, 0.04)
+mesh = SubResource("g12")
+
+[node name="SecondHand" type="Node3D" parent="WallClock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.046)
+
+[node name="Hand" type="MeshInstance3D" parent="WallClock/SecondHand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("g13")
+
+[node name="Piano" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -2.95, 0, -0.9)
+script = ExtResource("piano")
+
+[node name="Case" type="CSGBox3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, -0.28)
+use_collision = true
+size = Vector3(1.5, 1.25, 0.42)
+material = SubResource("m_piano")
+
+[node name="KeyBed" type="CSGBox3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0.08)
+use_collision = true
+size = Vector3(1.5, 0.1, 0.34)
+material = SubResource("m_piano")
+
+[node name="Lid" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, -0.27)
+mesh = SubResource("g14")
+
+[node name="CheekL" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.715, 0.73, 0.08)
+mesh = SubResource("g15")
+
+[node name="LegL" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.3, 0.2)
+mesh = SubResource("g16")
+
+[node name="CheekR" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.715, 0.73, 0.08)
+mesh = SubResource("g15")
+
+[node name="LegR" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.3, 0.2)
+mesh = SubResource("g16")
+
+[node name="Stand" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, 0, 1, -0.04)
+mesh = SubResource("g17")
+
+[node name="Keys" type="Node3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.09)
+
+[node name="Key41" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.646071, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key42" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.622143, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key43" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.598214, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key44" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.574286, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key45" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.550357, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key46" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.526429, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key47" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5025, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key48" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.454643, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key49" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.430714, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key50" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.406786, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key51" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.382857, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key52" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.358929, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key53" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.311071, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key54" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.287143, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key55" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.263214, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key56" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.239286, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key57" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215357, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key58" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.191429, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key59" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1675, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key60" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.119643, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key61" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0957143, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key62" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0717857, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key63" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0478571, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key64" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0239286, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key65" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0239286, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key66" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0478571, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key67" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0717857, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key68" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0957143, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key69" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.119643, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key70" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.143571, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key71" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1675, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key72" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215357, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key73" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.239286, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key74" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.263214, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key75" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.287143, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key76" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.311071, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key77" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.358929, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key78" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.382857, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key79" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.406786, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key80" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.430714, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key81" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.454643, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key82" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.478571, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key83" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5025, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key84" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.550357, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key85" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.574286, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key86" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.598214, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Key87" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.622143, 0.017, -0.036)
+mesh = SubResource("g19")
+
+[node name="Key88" type="MeshInstance3D" parent="Piano/Keys"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.646071, 0, 0)
+mesh = SubResource("g18")
+
+[node name="Phrase" type="AudioStreamPlayer" parent="Piano"]
+stream = ExtResource("a_piano_phrase")
+bus = &"SFX"
+
+[node name="LastNote" type="AudioStreamPlayer" parent="Piano"]
+stream = ExtResource("a_piano_last_note")
+bus = &"SFX"
+
+[node name="LampStem" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.42, -0.2)
+mesh = SubResource("piano_lamp_stem")
+
+[node name="LampShade" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.57, -0.06)
+mesh = SubResource("piano_lamp_shade")
+
+[node name="LampLight" type="OmniLight3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.42, 0.22)
+light_color = Color(1, 0.76, 0.5, 1)
+light_energy = 0.7
+omni_range = 2.6
+
+[node name="BlankScore" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, -0.13, 1.04, -0.02)
+mesh = SubResource("g20")
+
+[node name="BlankScore2" type="MeshInstance3D" parent="Piano"]
+transform = Transform3D(1, 0, 0, 0, 0.970296, 0.241922, 0, -0.241922, 0.970296, 0.13, 1.04, -0.02)
+mesh = SubResource("g20")
+
+[node name="Bench" type="Node3D" parent="."]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -2.25, 0, -0.9)
+
+[node name="Seat" type="CSGBox3D" parent="Bench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+use_collision = true
+size = Vector3(0.75, 0.07, 0.34)
+material = SubResource("m_piano")
+
+[node name="Leg0" type="MeshInstance3D" parent="Bench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.22, -0.13)
+mesh = SubResource("g21")
+
+[node name="Leg1" type="MeshInstance3D" parent="Bench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.22, -0.13)
+mesh = SubResource("g21")
+
+[node name="Leg2" type="MeshInstance3D" parent="Bench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.22, 0.13)
+mesh = SubResource("g21")
+
+[node name="Leg3" type="MeshInstance3D" parent="Bench"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.22, 0.13)
+mesh = SubResource("g21")
+
+[node name="EmptyChair" type="Node3D" parent="."]
+transform = Transform3D(0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, 0.469472, -1.9, 0, 1.3)
+
+[node name="Seat" type="CSGBox3D" parent="EmptyChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+use_collision = true
+size = Vector3(0.44, 0.05, 0.44)
+material = SubResource("m_wood")
+
+[node name="Back" type="MeshInstance3D" parent="EmptyChair"]
+transform = Transform3D(1, 0, 0, 0, 0.990268, -0.139173, 0, 0.139173, 0.990268, 0, 0.76, 0.2)
+mesh = SubResource("g22")
+
+[node name="Leg0" type="MeshInstance3D" parent="EmptyChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.225, -0.18)
+mesh = SubResource("g23")
+
+[node name="Leg1" type="MeshInstance3D" parent="EmptyChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.225, -0.18)
+mesh = SubResource("g23")
+
+[node name="Leg2" type="MeshInstance3D" parent="EmptyChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.225, 0.18)
+mesh = SubResource("g23")
+
+[node name="Leg3" type="MeshInstance3D" parent="EmptyChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.225, 0.18)
+mesh = SubResource("g23")
+
+[node name="Desk" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0, 0.2)
+
+[node name="Top" type="CSGBox3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+use_collision = true
+size = Vector3(0.8, 0.05, 1.7)
+material = SubResource("m_wood")
+
+[node name="Leg0" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.365, -0.78)
+mesh = SubResource("g24")
+
+[node name="Leg1" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.365, -0.78)
+mesh = SubResource("g24")
+
+[node name="Leg2" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.365, 0.78)
+mesh = SubResource("g24")
+
+[node name="Leg3" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.365, 0.78)
+mesh = SubResource("g24")
+
+[node name="LampFoot" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.79, -0.55)
+mesh = SubResource("g25")
+
+[node name="LampStem" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.99, -0.55)
+mesh = SubResource("g26")
+
+[node name="LampShade" type="MeshInstance3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.22, -0.55)
+mesh = SubResource("g27")
+
+[node name="LampLight" type="OmniLight3D" parent="Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 1.3, -0.5)
+light_color = Color(1, 0.74, 0.46, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 4.5
+
+[node name="Score0" type="Node3D" parent="Desk"]
+transform = Transform3D(0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, 0.104528, -0.12, 0.779, 0.02)
+
+[node name="Sheet" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("g28")
+
+[node name="Line00" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.13)
+mesh = SubResource("g29")
+
+[node name="Line01" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.123)
+mesh = SubResource("g29")
+
+[node name="Line02" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.116)
+mesh = SubResource("g29")
+
+[node name="Line03" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.109)
+mesh = SubResource("g29")
+
+[node name="Line04" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.102)
+mesh = SubResource("g29")
+
+[node name="Line10" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.07)
+mesh = SubResource("g29")
+
+[node name="Line11" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.063)
+mesh = SubResource("g29")
+
+[node name="Line12" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.056)
+mesh = SubResource("g29")
+
+[node name="Line13" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.049)
+mesh = SubResource("g29")
+
+[node name="Line14" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.042)
+mesh = SubResource("g29")
+
+[node name="Line20" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.01)
+mesh = SubResource("g29")
+
+[node name="Line21" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.003)
+mesh = SubResource("g29")
+
+[node name="Line22" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.004)
+mesh = SubResource("g29")
+
+[node name="Line23" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.011)
+mesh = SubResource("g29")
+
+[node name="Line24" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.018)
+mesh = SubResource("g29")
+
+[node name="Line30" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.05)
+mesh = SubResource("g29")
+
+[node name="Line31" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.057)
+mesh = SubResource("g29")
+
+[node name="Line32" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.064)
+mesh = SubResource("g29")
+
+[node name="Line33" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.071)
+mesh = SubResource("g29")
+
+[node name="Line34" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.078)
+mesh = SubResource("g29")
+
+[node name="Line40" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.11)
+mesh = SubResource("g29")
+
+[node name="Line41" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.117)
+mesh = SubResource("g29")
+
+[node name="Line42" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.124)
+mesh = SubResource("g29")
+
+[node name="Line43" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.131)
+mesh = SubResource("g29")
+
+[node name="Line44" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.138)
+mesh = SubResource("g29")
+
+[node name="Note1" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.13)
+mesh = SubResource("g30")
+
+[node name="Note2" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, -0.1075)
+mesh = SubResource("g30")
+
+[node name="Note3" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, -0.1165)
+mesh = SubResource("g30")
+
+[node name="Note4" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, -0.1255)
+mesh = SubResource("g30")
+
+[node name="Note5" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, -0.103)
+mesh = SubResource("g30")
+
+[node name="Note6" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, -0.112)
+mesh = SubResource("g30")
+
+[node name="Note7" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, -0.121)
+mesh = SubResource("g30")
+
+[node name="Note8" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.0565)
+mesh = SubResource("g30")
+
+[node name="Note9" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, -0.0655)
+mesh = SubResource("g30")
+
+[node name="Note10" type="MeshInstance3D" parent="Desk/Score0"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, -0.043)
+mesh = SubResource("g30")
+
+[node name="Score1" type="Node3D" parent="Desk"]
+transform = Transform3D(-0.190809, 0, 0.981627, 0, 1, 0, -0.981627, 0, -0.190809, -0.1, 0.778, 0.36)
+
+[node name="Sheet" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("g28")
+
+[node name="Line00" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.13)
+mesh = SubResource("g29")
+
+[node name="Line01" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.123)
+mesh = SubResource("g29")
+
+[node name="Line02" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.116)
+mesh = SubResource("g29")
+
+[node name="Line03" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.109)
+mesh = SubResource("g29")
+
+[node name="Line04" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.102)
+mesh = SubResource("g29")
+
+[node name="Line10" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.07)
+mesh = SubResource("g29")
+
+[node name="Line11" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.063)
+mesh = SubResource("g29")
+
+[node name="Line12" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.056)
+mesh = SubResource("g29")
+
+[node name="Line13" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.049)
+mesh = SubResource("g29")
+
+[node name="Line14" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.042)
+mesh = SubResource("g29")
+
+[node name="Line20" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.01)
+mesh = SubResource("g29")
+
+[node name="Line21" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.003)
+mesh = SubResource("g29")
+
+[node name="Line22" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.004)
+mesh = SubResource("g29")
+
+[node name="Line23" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.011)
+mesh = SubResource("g29")
+
+[node name="Line24" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.018)
+mesh = SubResource("g29")
+
+[node name="Line30" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.05)
+mesh = SubResource("g29")
+
+[node name="Line31" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.057)
+mesh = SubResource("g29")
+
+[node name="Line32" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.064)
+mesh = SubResource("g29")
+
+[node name="Line33" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.071)
+mesh = SubResource("g29")
+
+[node name="Line34" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.078)
+mesh = SubResource("g29")
+
+[node name="Line40" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.11)
+mesh = SubResource("g29")
+
+[node name="Line41" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.117)
+mesh = SubResource("g29")
+
+[node name="Line42" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.124)
+mesh = SubResource("g29")
+
+[node name="Line43" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.131)
+mesh = SubResource("g29")
+
+[node name="Line44" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.138)
+mesh = SubResource("g29")
+
+[node name="Note1" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.1255)
+mesh = SubResource("g30")
+
+[node name="Note2" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, -0.103)
+mesh = SubResource("g30")
+
+[node name="Note3" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, -0.112)
+mesh = SubResource("g30")
+
+[node name="Note4" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, -0.121)
+mesh = SubResource("g30")
+
+[node name="Note5" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, -0.13)
+mesh = SubResource("g30")
+
+[node name="Note6" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, -0.1075)
+mesh = SubResource("g30")
+
+[node name="Note7" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, -0.1165)
+mesh = SubResource("g30")
+
+[node name="Note8" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.052)
+mesh = SubResource("g30")
+
+[node name="Note9" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, -0.061)
+mesh = SubResource("g30")
+
+[node name="Note10" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, -0.07)
+mesh = SubResource("g30")
+
+[node name="Note11" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, -0.0475)
+mesh = SubResource("g30")
+
+[node name="Note12" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, -0.0565)
+mesh = SubResource("g30")
+
+[node name="Note13" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, -0.0655)
+mesh = SubResource("g30")
+
+[node name="Note14" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, -0.043)
+mesh = SubResource("g30")
+
+[node name="Note15" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.01)
+mesh = SubResource("g30")
+
+[node name="Note16" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, 0.0125)
+mesh = SubResource("g30")
+
+[node name="Note17" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, 0.0035)
+mesh = SubResource("g30")
+
+[node name="Note18" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, -0.0055)
+mesh = SubResource("g30")
+
+[node name="Note19" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, 0.017)
+mesh = SubResource("g30")
+
+[node name="Note20" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, 0.008)
+mesh = SubResource("g30")
+
+[node name="Note21" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, -0.001)
+mesh = SubResource("g30")
+
+[node name="Note22" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, 0.0635)
+mesh = SubResource("g30")
+
+[node name="Note23" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, 0.0545)
+mesh = SubResource("g30")
+
+[node name="Note24" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, 0.077)
+mesh = SubResource("g30")
+
+[node name="Note25" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, 0.068)
+mesh = SubResource("g30")
+
+[node name="Note26" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, 0.059)
+mesh = SubResource("g30")
+
+[node name="Note27" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, 0.05)
+mesh = SubResource("g30")
+
+[node name="Note28" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, 0.0725)
+mesh = SubResource("g30")
+
+[node name="Note29" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, 0.137)
+mesh = SubResource("g30")
+
+[node name="Note30" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, 0.128)
+mesh = SubResource("g30")
+
+[node name="Note31" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, 0.119)
+mesh = SubResource("g30")
+
+[node name="Note32" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, 0.11)
+mesh = SubResource("g30")
+
+[node name="Note33" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, 0.1325)
+mesh = SubResource("g30")
+
+[node name="Note34" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, 0.1235)
+mesh = SubResource("g30")
+
+[node name="Note35" type="MeshInstance3D" parent="Desk/Score1"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, 0.1145)
+mesh = SubResource("g30")
+
+[node name="Score2" type="Node3D" parent="Desk"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 0.14, 0.777, 0.2)
+
+[node name="Sheet" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("g28")
+
+[node name="Line00" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.13)
+mesh = SubResource("g29")
+
+[node name="Line01" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.123)
+mesh = SubResource("g29")
+
+[node name="Line02" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.116)
+mesh = SubResource("g29")
+
+[node name="Line03" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.109)
+mesh = SubResource("g29")
+
+[node name="Line04" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.102)
+mesh = SubResource("g29")
+
+[node name="Line10" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.07)
+mesh = SubResource("g29")
+
+[node name="Line11" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.063)
+mesh = SubResource("g29")
+
+[node name="Line12" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.056)
+mesh = SubResource("g29")
+
+[node name="Line13" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.049)
+mesh = SubResource("g29")
+
+[node name="Line14" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.042)
+mesh = SubResource("g29")
+
+[node name="Line20" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.01)
+mesh = SubResource("g29")
+
+[node name="Line21" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.003)
+mesh = SubResource("g29")
+
+[node name="Line22" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.004)
+mesh = SubResource("g29")
+
+[node name="Line23" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.011)
+mesh = SubResource("g29")
+
+[node name="Line24" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.018)
+mesh = SubResource("g29")
+
+[node name="Line30" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.05)
+mesh = SubResource("g29")
+
+[node name="Line31" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.057)
+mesh = SubResource("g29")
+
+[node name="Line32" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.064)
+mesh = SubResource("g29")
+
+[node name="Line33" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.071)
+mesh = SubResource("g29")
+
+[node name="Line34" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.078)
+mesh = SubResource("g29")
+
+[node name="Line40" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.11)
+mesh = SubResource("g29")
+
+[node name="Line41" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.117)
+mesh = SubResource("g29")
+
+[node name="Line42" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.124)
+mesh = SubResource("g29")
+
+[node name="Line43" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.131)
+mesh = SubResource("g29")
+
+[node name="Line44" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, 0.138)
+mesh = SubResource("g29")
+
+[node name="Note1" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.121)
+mesh = SubResource("g30")
+
+[node name="Note2" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, -0.13)
+mesh = SubResource("g30")
+
+[node name="Note3" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, -0.1075)
+mesh = SubResource("g30")
+
+[node name="Note4" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, -0.1165)
+mesh = SubResource("g30")
+
+[node name="Note5" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, -0.1255)
+mesh = SubResource("g30")
+
+[node name="Note6" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, -0.103)
+mesh = SubResource("g30")
+
+[node name="Note7" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, -0.112)
+mesh = SubResource("g30")
+
+[node name="Note8" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.0475)
+mesh = SubResource("g30")
+
+[node name="Note9" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, -0.0565)
+mesh = SubResource("g30")
+
+[node name="Note10" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, -0.0655)
+mesh = SubResource("g30")
+
+[node name="Note11" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, -0.043)
+mesh = SubResource("g30")
+
+[node name="Note12" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, -0.052)
+mesh = SubResource("g30")
+
+[node name="Note13" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, -0.061)
+mesh = SubResource("g30")
+
+[node name="Note14" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, -0.07)
+mesh = SubResource("g30")
+
+[node name="Note15" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, -0.0055)
+mesh = SubResource("g30")
+
+[node name="Note16" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, 0.017)
+mesh = SubResource("g30")
+
+[node name="Note17" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, 0.008)
+mesh = SubResource("g30")
+
+[node name="Note18" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, -0.001)
+mesh = SubResource("g30")
+
+[node name="Note19" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, -0.01)
+mesh = SubResource("g30")
+
+[node name="Note20" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, 0.0125)
+mesh = SubResource("g30")
+
+[node name="Note21" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, 0.0035)
+mesh = SubResource("g30")
+
+[node name="Note22" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, 0.068)
+mesh = SubResource("g30")
+
+[node name="Note23" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, 0.059)
+mesh = SubResource("g30")
+
+[node name="Note24" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, 0.05)
+mesh = SubResource("g30")
+
+[node name="Note25" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, 0.0725)
+mesh = SubResource("g30")
+
+[node name="Note26" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, 0.0635)
+mesh = SubResource("g30")
+
+[node name="Note27" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, 0.0545)
+mesh = SubResource("g30")
+
+[node name="Note28" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, 0.077)
+mesh = SubResource("g30")
+
+[node name="Note29" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.085, 0.003, 0.11)
+mesh = SubResource("g30")
+
+[node name="Note30" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.057, 0.003, 0.1325)
+mesh = SubResource("g30")
+
+[node name="Note31" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.029, 0.003, 0.1235)
+mesh = SubResource("g30")
+
+[node name="Note32" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -0.001, 0.003, 0.1145)
+mesh = SubResource("g30")
+
+[node name="Note33" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.027, 0.003, 0.137)
+mesh = SubResource("g30")
+
+[node name="Note34" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.055, 0.003, 0.128)
+mesh = SubResource("g30")
+
+[node name="Note35" type="MeshInstance3D" parent="Desk/Score2"]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0.083, 0.003, 0.119)
+mesh = SubResource("g30")
+
+[node name="Crumpled" type="Node3D" parent="."]
+
+[node name="Ball0" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(0.0875502, 0.160725, 0.983109, 0, 0.986898, -0.161344, -0.99616, 0.0141257, 0.0864031, 2.2, 0.05, 1.5)
+mesh = SubResource("g31")
+
+[node name="Ball1" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(-0.794213, 0.146461, 0.589725, 0, 0.970517, -0.241033, -0.60764, -0.191431, -0.770797, 1.7, 0.05, 1)
+mesh = SubResource("g31")
+
+[node name="Ball2" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(0.913932, 0.239382, 0.327756, 0, 0.807546, -0.589805, -0.405866, 0.539042, 0.738042, 2.5, 0.05, 2.1)
+mesh = SubResource("g31")
+
+[node name="Ball3" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(0.870045, -0.468953, -0.152004, 0, 0.308341, -0.951276, 0.492973, 0.827652, 0.268271, 1.2, 0.05, 1.9)
+mesh = SubResource("g31")
+
+[node name="Ball4" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(0.0951254, -0.340037, -0.935589, 0, 0.93985, -0.341586, 0.995465, 0.0324935, 0.0894036, 2, 0.05, -0.9)
+mesh = SubResource("g31")
+
+[node name="Ball5" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(-0.97356, -0.0961835, -0.207196, 0, 0.907033, -0.421059, 0.228432, -0.409926, -0.883051, 0.4, 0.05, 0.8)
+mesh = SubResource("g31")
+
+[node name="Ball6" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(0.467016, 0.146803, 0.871978, 0, 0.986122, -0.16602, -0.884249, 0.077534, 0.460535, -0.9, 0.05, -2.1)
+mesh = SubResource("g31")
+
+[node name="Ball7" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(0.221818, 0.968768, 0.110843, 0, 0.113675, -0.993518, -0.975088, 0.22038, 0.0252151, -1.4, 0.05, 0.2)
+mesh = SubResource("g31")
+
+[node name="Ball8" type="MeshInstance3D" parent="Crumpled"]
+transform = Transform3D(0.475796, -0.839301, -0.263042, 0, 0.299062, -0.954234, 0.879555, 0.454021, 0.142293, 2.6, 0.05, -1.5)
+mesh = SubResource("g31")
+
+[node name="Shots" type="Node3D" parent="."]
+
+[node name="IntroStart" type="Marker3D" parent="Shots"]
+transform = Transform3D(0.813733, -0.0671156, -0.57735, 0, 0.993311, -0.11547, 0.581238, 0.0939618, 0.80829, 0.9, 1.55, -2.7)
+
+[node name="IntroEnd" type="Marker3D" parent="Shots"]
+transform = Transform3D(0.692225, -0.100002, 0.714719, 0, 0.990353, 0.138568, -0.721682, -0.0959203, 0.685547, 2.7, 1.75, 3.3)
+
+[node name="PianoFocus" type="Marker3D" parent="Shots"]
+transform = Transform3D(-0.478852, -0.443437, 0.75767, 0, 0.863053, 0.505114, -0.877896, 0.241875, -0.413275, -2.23, 1.12, -1.31964)
+
+[node name="WindowFocus" type="Marker3D" parent="Shots"]
+transform = Transform3D(0.99788, -0.00839974, -0.0645348, 0, 0.991636, -0.12907, 0.0650791, 0.128796, 0.989533, 1.6, 1.75, -2.7)
+
+[node name="DeskFocus" type="Marker3D" parent="Shots"]
+transform = Transform3D(0.196116, 0.777069, -0.598082, 0, 0.609926, 0.792458, 0.980581, -0.155414, 0.119616, 2.55, 1.3, 0.3)
+
+[node name="ChairFocus" type="Marker3D" parent="Shots"]
+transform = Transform3D(-0.561501, -0.316351, 0.764616, 0, 0.924035, 0.382308, -0.827476, 0.214667, -0.518847, -0.6, 1.25, 0.3)
+
+[node name="SilenceShot" type="Marker3D" parent="Shots"]
+transform = Transform3D(0.943858, -0.00779293, 0.330258, 0, 0.999722, 0.0235899, -0.33035, -0.0222655, 0.943596, 1.5, 1.6, 2)
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Piano" type="Node3D" parent="Spots" node_paths=PackedStringArray("focus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, -0.9)
+script = ExtResource("spot")
+prompt = "F   연주하기"
+reach = 1.3
+focus = NodePath("../../Shots/PianoFocus")
+hold_time = 0
+
+[node name="Window" type="Node3D" parent="Spots" node_paths=PackedStringArray("focus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -3.5)
+script = ExtResource("spot")
+reach = 1.3
+focus = NodePath("../../Shots/WindowFocus")
+hold_time = 3.6
+
+[node name="Desk" type="Node3D" parent="Spots" node_paths=PackedStringArray("focus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 0.2)
+script = ExtResource("spot")
+reach = 1.1
+focus = NodePath("../../Shots/DeskFocus")
+hold_time = 3.2
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="Spots/Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+stream = ExtResource("a_paper")
+unit_size = 5.0
+bus = &"SFX"
+
+[node name="EmptyChair" type="Node3D" parent="Spots" node_paths=PackedStringArray("focus")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, 1.3)
+script = ExtResource("spot")
+reach = 1.1
+focus = NodePath("../../Shots/ChairFocus")
+hold_time = 2.8
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="Spots/EmptyChair"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+stream = ExtResource("a_wood")
+unit_size = 5.0
+bus = &"SFX"
+
+[node name="Player" parent="." node_paths=PackedStringArray("camera_rig") instance=ExtResource("player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.02, 1.6)
+camera_rig = NodePath("../CameraRig")
+can_resonate = false
+walk_speed = 2.2
+
+[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("rig")]
+transform = Transform3D(0.927184, 0, 0.374607, 0, 1, 0, -0.374607, 0, 0.927184, 0.7, 1.4, 1.6)
+target = NodePath("../Player")
+
+[node name="SpringArm3D" parent="CameraRig" index="0"]
+spring_length = 2.1
+
+[node name="StoryCamera" type="Camera3D" parent="." node_paths=PackedStringArray("rig")]
+physics_interpolation_mode = 2
+script = ExtResource("cam")
+fov = 60.0
+near = 0.05
+rig = NodePath("../CameraRig")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Cover" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Hint" type="Label" parent="UI"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -90.0
+offset_bottom = -50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.97, 0.9)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="SkipHint" type="Label" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.97, 0.5)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 16
+text = "Enter 길게 누르기   건너뛰기"
+horizontal_alignment = 2
+
+[node name="LevelController" type="Node" parent="."]
+script = ExtResource("level")
+
+[node name="OpeningDirector" type="Node" parent="." node_paths=PackedStringArray("player", "rig", "camera", "room", "piano", "piano_spot", "window_spot", "hint", "skip_hint", "cover", "intro_start", "intro_end", "silence_shot", "interactables")]
+script = ExtResource("director")
+player = NodePath("../Player")
+rig = NodePath("../CameraRig")
+camera = NodePath("../StoryCamera")
+room = NodePath("../Room")
+piano = NodePath("../Piano")
+piano_spot = NodePath("../Spots/Piano")
+window_spot = NodePath("../Spots/Window")
+hint = NodePath("../UI/Hint")
+skip_hint = NodePath("../UI/SkipHint")
+cover = NodePath("../UI/Cover")
+intro_start = NodePath("../Shots/IntroStart")
+intro_end = NodePath("../Shots/IntroEnd")
+silence_shot = NodePath("../Shots/SilenceShot")
+interactables = [NodePath("../Spots/Piano"), NodePath("../Spots/Window"), NodePath("../Spots/Desk"), NodePath("../Spots/EmptyChair")]
+
+[editable path="CameraRig"]

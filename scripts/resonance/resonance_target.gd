@@ -20,6 +20,8 @@ const WEAK_VOLUME_DB: float = -16.0
 @export var resonance_height: float = 1.0
 
 @export_group("Activation Zone")
+## 끄면 혼자서는 깨어나지 않고 울리기만 한다. 다른 소리와 이어져야 깨어난다(ResonanceLink).
+@export var wakes_alone: bool = true
 ## 깨우려면 이 수평 거리(m) 안에서 공명해야 한다.
 @export_range(0.5, 20.0, 0.1) var activation_radius: float = 2.5
 ## 깨우려면 높이 차이가 이 값(m)보다 작아야 한다. 아래층이나 옆 바닥에서 열리는 것을 막는다.
@@ -27,11 +29,11 @@ const WEAK_VOLUME_DB: float = -16.0
 
 @export_group("Look")
 @export var glow_color: Color = Color(0.45, 0.95, 0.88)
+## 막대의 굵기와 높이 비율. 낮은 소리는 굵고 짧게, 높은 소리는 가늘고 길게.
+@export var tine_scale: Vector3 = Vector3.ONE
 
 @export_group("Sound")
-## 임시음의 높이(Hz).
-@export_range(80.0, 1200.0, 1.0) var tone_hz: float = 440.0
-## 비워 두면 코드로 합성한 임시음을 쓴다.
+## 울릴 때 나는 소리. 대상마다 다른 음을 넣는다.
 @export var voice_stream: AudioStream
 
 var state: State = State.DORMANT
@@ -53,9 +55,10 @@ var _material: StandardMaterial3D
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	_voice.stream = voice_stream if voice_stream != null else ToneSynth.bell(tone_hz, 2.6)
+	_voice.stream = voice_stream
 	for child: Node in _tines.get_children():
 		(child as MeshInstance3D).material_override = get_glow_material()
+	_tines.scale = tine_scale
 	_light.light_color = glow_color
 	_apply_visual()
 
@@ -96,15 +99,23 @@ func receive_wave(wave_id: int, origin: Vector3) -> void:
 		return
 	_last_wave_id = wave_id
 	var can_wake: bool = is_in_activation_zone(origin)
-	# 이미 깨어난 뒤에는 어디서 공명해도 온전히 울린다.
-	var full: bool = can_wake or state == State.ACTIVATED
+	# 이미 깨어났거나 짝이 필요한 대상은 어디서 공명해도 온전히 울린다.
+	var full: bool = can_wake or not wakes_alone or state == State.ACTIVATED
 	_pulse = 1.0 if full else WEAK_PULSE
 	_voice.volume_db = _full_volume_db + (0.0 if full else WEAK_VOLUME_DB)
 	_voice.play()
 	responded.emit(wave_id)
-	if can_wake and state == State.DORMANT:
-		state = State.ACTIVATED
-		activated.emit(self)
+	if can_wake and wakes_alone:
+		wake()
+
+
+## 대상을 깨운다. 이미 깨어 있으면 아무 일도 하지 않는다.
+func wake() -> void:
+	if state == State.ACTIVATED:
+		return
+	state = State.ACTIVATED
+	_pulse = 1.0
+	activated.emit(self)
 
 
 func _apply_visual() -> void:

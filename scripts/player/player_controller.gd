@@ -3,13 +3,15 @@ extends CharacterBody3D
 ## 카메라 방향을 기준으로 움직이는 3인칭 캐릭터.
 ## 수치는 모두 인스펙터에서 조정할 수 있다.
 
-## 추락 후 시작 지점으로 돌아왔을 때 발생한다.
+## 추락 후 마지막 안전 지점으로 돌아왔을 때 발생한다.
 signal respawned
 
 const MOVE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right"]
 
 @export var camera_rig: CameraRig
+## 끄면 이 장면에서는 공명할 수 없다.
+@export var can_resonate: bool = true
 
 @export_group("Movement")
 ## 최고 이동 속도(m/s). 공명 파동(약 6.7m/s)보다 느려야 파동을 앞지르지 않는다.
@@ -28,11 +30,13 @@ const MOVE_ACTIONS: Array[StringName] = [
 @export_range(0.1, 0.6, 0.01) var double_tap_time: float = 0.3
 
 @export_group("Recovery")
-## 이 높이보다 아래로 떨어지면 시작 지점으로 돌아간다.
+## 이 높이보다 아래로 떨어지면 마지막 안전 지점으로 돌아간다.
 @export var fall_limit_y: float = -8.0
 
 ## 대시 중인지 여부. 이동 키를 모두 놓으면 끝난다.
 var is_dashing: bool = false
+## 연출 중에는 꺼서 입력을 받지 않는다.
+var input_enabled: bool = true
 
 var _spawn_transform: Transform3D
 var _last_tap_action: StringName = &""
@@ -43,6 +47,7 @@ var _since_last_tap: float = INF
 
 func _ready() -> void:
 	_spawn_transform = global_transform
+	($ResonanceEmitter as ResonanceEmitter).is_enabled = can_resonate
 	if camera_rig == null:
 		push_warning("PlayerController: camera_rig가 비어 있어 월드 방향 기준으로 이동합니다.")
 
@@ -58,6 +63,8 @@ func _physics_process(delta: float) -> void:
 	# get_vector는 대각선 입력의 길이도 1로 제한한다.
 	var input: Vector2 = Input.get_vector(
 			&"move_left", &"move_right", &"move_forward", &"move_back")
+	if not input_enabled:
+		input = Vector2.ZERO
 	var yaw: float = camera_rig.get_yaw() if camera_rig != null else 0.0
 	var direction: Vector3 = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
 
@@ -78,6 +85,21 @@ func _physics_process(delta: float) -> void:
 				_visual.rotation.y, facing, 1.0 - exp(-turn_speed * delta))
 
 	move_and_slide()
+
+
+## 추락했을 때 돌아올 지점을 바꾼다.
+func set_respawn_point(point: Transform3D) -> void:
+	_spawn_transform = point
+
+
+## 카메라가 사물에 다가갈 때 화면을 가리지 않도록 모습을 흐리게 하거나 되돌린다.
+func set_faded(faded: bool, seconds: float) -> void:
+	_visual.show()
+	var tween: Tween = create_tween().set_parallel()
+	for mesh: Node in _visual.get_children():
+		tween.tween_property(mesh, "transparency", 1.0 if faded else 0.0, seconds)
+	if faded:
+		tween.chain().tween_callback(_visual.hide)
 
 
 func respawn() -> void:

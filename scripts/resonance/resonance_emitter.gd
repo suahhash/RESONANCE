@@ -15,8 +15,11 @@ signal wave_started(wave_id: int)
 @export_range(0.1, 10.0, 0.1) var cooldown: float = 1.5
 
 @export_group("Sound")
-## 비워 두면 코드로 합성한 임시음을 쓴다.
+## 공명할 때 나는 소리.
 @export var voice_stream: AudioStream
+
+## 끄면 공명할 수 없다. 공명을 배우기 전의 장면에서 쓴다.
+var is_enabled: bool = true
 
 var _wave_id: int = 0
 var _cooldown_left: float = 0.0
@@ -29,7 +32,7 @@ var _reached: Dictionary[ResonanceTarget, bool] = {}
 
 
 func _ready() -> void:
-	_voice.stream = voice_stream if voice_stream != null else ToneSynth.soft_tone(196.0, 1.4)
+	_voice.stream = voice_stream
 	_update_visual(0.0, 0.0)
 
 
@@ -55,7 +58,7 @@ func _physics_process(delta: float) -> void:
 
 ## 공명을 시도한다. 쿨다운 중이면 아무 일도 하지 않고 false를 돌려준다.
 func try_emit() -> bool:
-	if _cooldown_left > 0.0 or _active:
+	if not is_enabled or _cooldown_left > 0.0 or _active:
 		return false
 	_wave_id += 1
 	_cooldown_left = cooldown

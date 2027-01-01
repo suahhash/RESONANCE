@@ -4,6 +4,8 @@ extends Label
 
 @export var player: Node3D
 @export var emitter: ResonanceEmitter
+## 이동을 이미 배운 뒤라면 끈다. 공명 안내만 나온다.
+@export var teach_move: bool = true
 @export_multiline var move_text: String = "W A S D   이동 (두 번 누르면 대시)     마우스   둘러보기"
 @export_multiline var resonance_text: String = "E   공명"
 ## 이만큼(m) 움직이면 다음 안내로 넘어간다.
@@ -20,7 +22,7 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_start = player.global_position
-	text = move_text
+	text = move_text if teach_move else ""
 	emitter.wave_started.connect(_on_wave_started, CONNECT_ONE_SHOT)
 
 

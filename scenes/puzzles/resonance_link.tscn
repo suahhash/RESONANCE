@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/resonance/resonance_link.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="mat_groove"]
+albedo_color = Color(0.15, 0.16, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="groove"]
+material = SubResource("mat_groove")
+size = Vector3(1, 0.02, 0.3)
+
+[sub_resource type="BoxMesh" id="beam"]
+size = Vector3(1, 0.05, 0.14)
+
+[sub_resource type="TorusMesh" id="ring"]
+inner_radius = 0.92
+outer_radius = 1.0
+
+[node name="ResonanceLink" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Groove" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("groove")
+
+[node name="BeamA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+visible = false
+mesh = SubResource("beam")
+
+[node name="BeamB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+visible = false
+mesh = SubResource("beam")
+
+[node name="Center" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("ring")
+
+[node name="Spark" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+light_energy = 0.0
+omni_range = 5.0
