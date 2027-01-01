@@ -5,12 +5,18 @@ extends SceneTree
 const MAIN_SCENE: String = "res://scenes/levels/p0_test.tscn"
 const MOVE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right"]
+const OTHER_ACTIONS: Array[StringName] = [&"resonance", &"restart", &"release_mouse"]
 
 var _passed: int = 0
 var _failed: int = 0
 var _level: Node3D
 var _player: PlayerController
 var _rig: CameraRig
+var _emitter: ResonanceEmitter
+var _target: ResonanceTarget
+var _puzzle: PuzzleController
+var _restorer: WorldRestorer
+var _gate: Node3D
 
 
 func _initialize() -> void:
@@ -19,7 +25,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check("메인 씬 설정", ProjectSettings.get_setting("application/run/main_scene") == MAIN_SCENE)
-	for action: StringName in MOVE_ACTIONS:
+	for action: StringName in MOVE_ACTIONS + OTHER_ACTIONS:
 		_check("입력 정의: %s" % action,
 				InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty())
 
@@ -32,6 +38,14 @@ func _run() -> void:
 	await _test_pitch_limits()
 	await _test_camera_follow()
 	await _test_camera_wall()
+	await _test_cooldown()
+	await _test_wave_range()
+	await _test_wave_arrival_time()
+	await _test_puzzle_and_passage()
+	await _test_no_duplicate_reward()
+	await _test_silent_progress()
+	await _test_hint()
+	await _test_restart()
 
 	print("\n결과: 통과 %d / 실패 %d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -124,21 +138,164 @@ func _camera_x() -> float:
 	return _rig.get_viewport().get_camera_3d().global_position.x
 
 
+func _test_cooldown() -> void:
+	await _reset()
+	_check("첫 공명 발동", _emitter.try_emit())
+	_check("쿨다운 중에는 발동 안 됨", not _emitter.try_emit())
+	await _frames(int(_emitter.cooldown * 60.0) - 6)
+	_check("쿨다운이 끝나기 직전에도 안 됨", not _emitter.try_emit())
+	await _frames(10)
+	_check("쿨다운 후 다시 발동", _emitter.try_emit())
+
+
+func _test_wave_range() -> void:
+	# 대상과 공명 지점은 둘 다 발밑 1m 높이라 수평 거리가 곧 실제 거리다.
+	await _reset(_beside_target(_emitter.max_radius + 0.4), true)
+	_emitter.try_emit()
+	await _frames(90)
+	_check("범위 밖 대상은 그대로", _target.state == ResonanceTarget.State.DORMANT)
+	await _reset(_beside_target(_emitter.max_radius - 0.4), true)
+	_emitter.try_emit()
+	await _frames(90)
+	_check("범위 안 대상은 깨어남", _target.state == ResonanceTarget.State.ACTIVATED)
+
+
+func _test_wave_arrival_time() -> void:
+	await _reset(_beside_target(4.0), true)
+	var arrival: Array[int] = [-1]
+	_target.activated.connect(func(_t: ResonanceTarget) -> void:
+		arrival[0] = Engine.get_physics_frames())
+	var start: int = Engine.get_physics_frames()
+	_emitter.try_emit()
+	await _frames(90)
+	var seconds: float = (arrival[0] - start) / 60.0
+	_check("4m 거리에는 약 0.6초 뒤 도착 (%.2f초)" % seconds, absf(seconds - 0.6) < 0.05)
+
+
+func _test_puzzle_and_passage() -> void:
+	await _reset(Vector3(-10, 2.05, -1))
+	var closed_y: float = _gate.global_position.y
+	_emitter.try_emit()
+	await _frames(40)
+	_check("대상이 깨어나면 퍼즐 해결", _puzzle.state == PuzzleController.State.SOLVED)
+	_check("색이 닿기 전에는 통로가 닫혀 있음",
+			not _restorer.is_passage_open and is_equal_approx(_gate.global_position.y, closed_y))
+	await _frames(330)
+	_check("통로가 열림",
+			_restorer.is_passage_open and _gate.global_position.y < closed_y - 3.5)
+	_player.global_position = Vector3(0, 0.05, -8)
+	await _frames(5)
+	await _move([&"move_forward"], 120)
+	_check("열린 통로를 걸어서 통과", _player.global_position.z < -13.5)
+
+
+func _test_no_duplicate_reward() -> void:
+	await _reset(Vector3(-10, 2.05, -1))
+	var count: Dictionary[String, int] = {"깨어남": 0, "반응": 0, "해결": 0, "개방": 0}
+	_target.activated.connect(func(_t: ResonanceTarget) -> void: count["깨어남"] += 1)
+	_target.responded.connect(func(_id: int) -> void: count["반응"] += 1)
+	_puzzle.puzzle_solved.connect(func(_id: StringName) -> void: count["해결"] += 1)
+	_restorer.passage_opened.connect(func() -> void: count["개방"] += 1)
+	var nodes_before: int = 0
+	for i: int in 8:
+		_emitter.try_emit()
+		await _frames(100)
+		if i == 4:
+			nodes_before = root.get_tree().get_node_count()
+	_check("공명 8번에 반응도 8번", count["반응"] == 8)
+	_check("깨어남, 해결, 개방은 각각 1번",
+			count["깨어남"] == 1 and count["해결"] == 1 and count["개방"] == 1)
+	_check("반복해도 노드가 늘지 않음", root.get_tree().get_node_count() == nodes_before)
+
+
+func _test_silent_progress() -> void:
+	AudioServer.set_bus_mute(0, true)
+	await _reset(Vector3(-10, 2.05, -1))
+	for player: Node in _level.find_children("*", "AudioStreamPlayer3D", true, false):
+		(player as AudioStreamPlayer3D).stream = null
+	_emitter.try_emit()
+	await _frames(200)
+	_check("소리가 없어도 통로가 열림", _restorer.is_passage_open)
+	AudioServer.set_bus_mute(0, false)
+
+
+func _test_hint() -> void:
+	await _reset()
+	var hint: ControlHint = _level.get_node("UI/ControlHint") as ControlHint
+	_check("처음에는 이동 안내", hint.text == hint.move_text)
+	await _move([&"move_forward"], 60)
+	_check("움직이면 공명 안내", hint.text == hint.resonance_text)
+	_emitter.try_emit()
+	# 안내는 화면 프레임 기준으로 사라지므로 실제 시간을 기다린다.
+	await create_timer(1.0).timeout
+	_check("공명하면 안내가 사라짐", hint.modulate.a < 0.05)
+
+
+func _test_restart() -> void:
+	await _reset(Vector3(-10, 2.05, -1))
+	current_scene = _level
+	await _press(&"resonance")
+	await _frames(300)
+	_check("E키 입력으로 공명", _restorer.is_passage_open)
+	await _press(&"restart")
+	await _frames(20)
+	_bind(current_scene as Node3D)
+	var environment: Environment = (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	_check("R키로 재시작하면 처음 상태",
+			_target.state == ResonanceTarget.State.DORMANT
+			and _puzzle.state == PuzzleController.State.UNSOLVED
+			and not _restorer.is_passage_open
+			and is_equal_approx(_gate.global_position.y, 1.75)
+			and _player.global_position.distance_to(Vector3(0, 0, 14)) < 0.2
+			and absf(environment.background_color.r - 0.43) < 0.01)
+	_emitter.try_emit()
+	_player.global_position = Vector3(-10, 2.05, -1)
+	await _frames(100)
+	_emitter.try_emit()
+	await _frames(200)
+	_check("재시작 후에도 다시 풀 수 있음", _restorer.is_passage_open)
+	current_scene = null
+
+
 # --- 도우미 ---
 
-func _reset(at: Vector3 = Vector3.INF) -> void:
+## 대상에서 수평으로 distance만큼 떨어진 허공. 물리를 멈춰 떨어지지 않게 쓴다.
+func _beside_target(distance: float) -> Vector3:
+	return _target.global_position + Vector3(0, 0, 1) * distance
+
+
+func _press(action: StringName) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEvent = InputMap.action_get_events(action)[0].duplicate() as InputEvent
+		(event as InputEventKey).pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+
+
+func _reset(at: Vector3 = Vector3.INF, frozen: bool = false) -> void:
 	_release_all()
 	if is_instance_valid(_level):
 		_level.free()
 	_level = (load(MAIN_SCENE) as PackedScene).instantiate() as Node3D
 	root.add_child(_level)
-	_player = _level.get_node("Player") as PlayerController
-	_rig = _level.get_node("CameraRig") as CameraRig
+	_bind(_level)
 	if at.is_finite():
 		_player.global_position = at
 		_player.reset_physics_interpolation()
 		_rig.snap_to_target()
+	_player.set_physics_process(not frozen)
 	await _frames(20)
+
+
+func _bind(level: Node3D) -> void:
+	_level = level
+	_player = level.get_node("Player") as PlayerController
+	_rig = level.get_node("CameraRig") as CameraRig
+	_emitter = level.get_node("Player/ResonanceEmitter") as ResonanceEmitter
+	_target = level.get_node("FirstVoice") as ResonanceTarget
+	_puzzle = level.get_node("Puzzle") as PuzzleController
+	_restorer = level.get_node("WorldRestorer") as WorldRestorer
+	_gate = level.get_node("Gate") as Node3D
 
 
 func _move(actions: Array[StringName], frames: int, release: bool = true) -> Vector3:

@@ -1,0 +1,105 @@
+class_name WorldRestorer
+extends Node
+## 퍼즐이 풀리면 깨어난 대상에서부터 색이 번져 나가고,
+## 그 색이 통로에 닿는 순간 통로가 열린다.
+
+signal passage_opened
+
+@export var puzzle: PuzzleController
+## 색이 번지기 시작하는 곳.
+@export var source: Node3D
+@export var gate: Node3D
+@export var sun: DirectionalLight3D
+@export var world_environment: WorldEnvironment
+## 통로 너머를 밝히는 빛.
+@export var beyond_light: Light3D
+
+@export_group("Restoration")
+## 색이 번지는 속도(m/s).
+@export_range(1.0, 30.0, 0.5) var spread_speed: float = 6.5
+## 색이 번지는 최대 거리(m). 맵 전체를 덮을 만큼 크게 둔다.
+@export var spread_radius: float = 48.0
+@export var restored_sky: Color = Color(0.43, 0.56, 0.61)
+@export var restored_sun: Color = Color(1.0, 0.91, 0.78)
+@export_range(0.0, 4.0, 0.05) var restored_sun_energy: float = 0.8
+
+@export_group("Gate")
+## 통로가 내려가는 깊이(m)와 걸리는 시간(초).
+@export var gate_drop: float = 3.7
+@export_range(0.1, 10.0, 0.1) var gate_open_time: float = 2.4
+
+var is_restoring: bool = false
+var is_passage_open: bool = false
+
+var _radius: float = 0.0
+var _gate_distance: float = 0.0
+var _environment: Environment
+var _start_sky: Color
+var _start_sun: Color
+var _start_sun_energy: float
+var _beyond_energy: float
+
+@onready var _gate_voice: AudioStreamPlayer = $GateVoice
+
+
+func _ready() -> void:
+	RenderingServer.global_shader_parameter_set(&"restore_radius", 0.0)
+	_gate_voice.stream = ToneSynth.soft_tone(98.0, 3.0)
+	if puzzle == null or source == null or gate == null:
+		push_error("WorldRestorer: puzzle, source, gate를 모두 연결해야 합니다.")
+		return
+	puzzle.puzzle_solved.connect(_on_puzzle_solved)
+	if world_environment != null:
+		# 원본을 바꾸면 재시작 후에도 색이 남으므로 복사본을 쓴다.
+		_environment = world_environment.environment.duplicate() as Environment
+		world_environment.environment = _environment
+		_start_sky = _environment.background_color
+	if sun != null:
+		_start_sun = sun.light_color
+		_start_sun_energy = sun.light_energy
+	if beyond_light != null:
+		_beyond_energy = beyond_light.light_energy
+		beyond_light.light_energy = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	if not is_restoring:
+		return
+	_radius = minf(_radius + spread_speed * delta, spread_radius)
+	RenderingServer.global_shader_parameter_set(&"restore_radius", _radius)
+	_apply_atmosphere(smoothstep(0.0, 1.0, _radius / spread_radius))
+	if not is_passage_open and _radius >= _gate_distance:
+		_open_passage()
+	if _radius >= spread_radius:
+		is_restoring = false
+
+
+func _on_puzzle_solved(_puzzle_id: StringName) -> void:
+	if is_restoring or is_passage_open:
+		return
+	is_restoring = true
+	_gate_distance = source.global_position.distance_to(gate.global_position)
+	RenderingServer.global_shader_parameter_set(&"restore_origin", source.global_position)
+
+
+func _open_passage() -> void:
+	is_passage_open = true
+	_gate_voice.play()
+	var tween: Tween = create_tween()
+	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(gate, "position:y", gate.position.y - gate_drop, gate_open_time)
+	if beyond_light != null:
+		tween.parallel().tween_property(
+				beyond_light, "light_energy", _beyond_energy, gate_open_time)
+	passage_opened.emit()
+
+
+func _apply_atmosphere(amount: float) -> void:
+	if _environment != null:
+		var sky: Color = _start_sky.lerp(restored_sky, amount)
+		_environment.background_color = sky
+		_environment.fog_light_color = sky
+	if sun != null:
+		sun.light_color = _start_sun.lerp(restored_sun, amount)
+		sun.light_energy = lerpf(_start_sun_energy, restored_sun_energy, amount)

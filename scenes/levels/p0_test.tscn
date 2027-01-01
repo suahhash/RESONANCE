@@ -1,18 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://di30hkbbixxax"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="2"]
-[ext_resource type="Shader" path="res://shaders/greybox_grid.gdshader" id="3"]
-
-[sub_resource type="ShaderMaterial" id="mat_world"]
-shader = ExtResource("3")
-shader_parameter/base_color = Color(0.4, 0.405, 0.415, 1)
-shader_parameter/line_color = Color(0.31, 0.315, 0.325, 1)
-
-[sub_resource type="ShaderMaterial" id="mat_gate"]
-shader = ExtResource("3")
-shader_parameter/base_color = Color(0.13, 0.14, 0.17, 1)
-shader_parameter/line_color = Color(0.2, 0.21, 0.25, 1)
+[ext_resource type="Shader" uid="uid://c2yiui3h3vd4f" path="res://shaders/greybox_grid.gdshader" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/puzzles/resonance_target.tscn" id="4"]
+[ext_resource type="Script" uid="uid://bnashliftk22y" path="res://scripts/puzzles/puzzle_controller.gd" id="6"]
+[ext_resource type="Script" uid="uid://ds4g06cisb3o4" path="res://scripts/systems/world_restorer.gd" id="7"]
+[ext_resource type="Script" uid="uid://b2powufvi1ppj" path="res://scripts/ui/control_hint.gd" id="8"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -25,101 +19,175 @@ fog_enabled = true
 fog_light_color = Color(0.43, 0.44, 0.46, 1)
 fog_density = 0.012
 
-[node name="P0Test" type="Node3D"]
+[sub_resource type="ShaderMaterial" id="mat_world"]
+render_priority = 0
+shader = ExtResource("3")
+shader_parameter/base_color = Color(0.4, 0.405, 0.415, 1)
+shader_parameter/line_color = Color(0.31, 0.315, 0.325, 1)
+shader_parameter/restored_floor = Color(0.15, 0.29, 0.31, 1)
+shader_parameter/restored_wall = Color(0.37, 0.33, 0.37, 1)
+shader_parameter/wave_color = Color(0.62, 0.95, 0.9, 1)
+shader_parameter/line_width = 0.02
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[sub_resource type="ShaderMaterial" id="mat_gate"]
+render_priority = 0
+shader = ExtResource("3")
+shader_parameter/base_color = Color(0.13, 0.14, 0.17, 1)
+shader_parameter/line_color = Color(0.2, 0.21, 0.25, 1)
+shader_parameter/restored_floor = Color(0.15, 0.29, 0.31, 1)
+shader_parameter/restored_wall = Color(0.37, 0.33, 0.37, 1)
+shader_parameter/wave_color = Color(0.62, 0.95, 0.9, 1)
+shader_parameter/line_width = 0.02
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+material = SubResource("mat_gate")
+size = Vector3(3, 3.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(3, 3.5, 0.6)
+
+[node name="P0Test" type="Node3D" unique_id=1904725781]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=372296022]
 environment = SubResource("env")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1611740048]
 transform = Transform3D(0.819152, -0.439385, 0.368688, 0, 0.642788, 0.766044, -0.573576, -0.627507, 0.526541, 0, 12, 0)
 light_color = Color(1, 0.99, 0.97, 1)
 light_energy = 0.55
 shadow_enabled = true
 
-[node name="Terrain" type="Node3D" parent="."]
+[node name="Terrain" type="Node3D" parent="." unique_id=663286284]
 
-[node name="Floor" type="CSGBox3D" parent="Terrain"]
+[node name="Floor" type="CSGBox3D" parent="Terrain" unique_id=456938357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 use_collision = true
 size = Vector3(40, 1, 40)
 material = SubResource("mat_world")
 
-[node name="WallLeft" type="CSGBox3D" parent="Terrain"]
+[node name="WallLeft" type="CSGBox3D" parent="Terrain" unique_id=1086079762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.75, 2.5, -12)
 use_collision = true
 size = Vector3(18.5, 5, 1)
 material = SubResource("mat_world")
 
-[node name="WallRight" type="CSGBox3D" parent="Terrain"]
+[node name="WallRight" type="CSGBox3D" parent="Terrain" unique_id=1042055615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.75, 2.5, -12)
 use_collision = true
 size = Vector3(18.5, 5, 1)
 material = SubResource("mat_world")
 
-[node name="WallTop" type="CSGBox3D" parent="Terrain"]
+[node name="WallTop" type="CSGBox3D" parent="Terrain" unique_id=206780860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -12)
 use_collision = true
 size = Vector3(3, 1.5, 1)
 material = SubResource("mat_world")
 
-[node name="CorridorLeft" type="CSGBox3D" parent="Terrain"]
+[node name="CorridorLeft" type="CSGBox3D" parent="Terrain" unique_id=677322424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2, 3)
 use_collision = true
 size = Vector3(0.5, 4, 9)
 material = SubResource("mat_world")
 
-[node name="CorridorRight" type="CSGBox3D" parent="Terrain"]
+[node name="CorridorRight" type="CSGBox3D" parent="Terrain" unique_id=393889246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2, 3)
 use_collision = true
 size = Vector3(0.5, 4, 9)
 material = SubResource("mat_world")
 
-[node name="Platform" type="CSGBox3D" parent="Terrain"]
+[node name="Platform" type="CSGBox3D" parent="Terrain" unique_id=1481455084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1, -2.5)
 use_collision = true
 size = Vector3(4, 2, 5)
 material = SubResource("mat_world")
 
-[node name="PillarA" type="CSGBox3D" parent="Terrain"]
+[node name="PillarA" type="CSGBox3D" parent="Terrain" unique_id=187971850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, 4)
 use_collision = true
 size = Vector3(1, 4, 1)
 material = SubResource("mat_world")
 
-[node name="PillarB" type="CSGBox3D" parent="Terrain"]
+[node name="PillarB" type="CSGBox3D" parent="Terrain" unique_id=2125462819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, -3)
 use_collision = true
 size = Vector3(1, 6, 1)
 material = SubResource("mat_world")
 
-[node name="PillarC" type="CSGBox3D" parent="Terrain"]
+[node name="PillarC" type="CSGBox3D" parent="Terrain" unique_id=619377842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.5, -7)
 use_collision = true
 size = Vector3(1, 3, 1)
 material = SubResource("mat_world")
 
-[node name="LowBlock" type="CSGBox3D" parent="Terrain"]
+[node name="LowBlock" type="CSGBox3D" parent="Terrain" unique_id=848872866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.25, 7)
 use_collision = true
 size = Vector3(2, 0.5, 2)
 material = SubResource("mat_world")
 
-[node name="Ramp" type="CSGBox3D" parent="Terrain"]
+[node name="Ramp" type="CSGBox3D" parent="Terrain" unique_id=1352266782]
 transform = Transform3D(1, 0, 0, 0, 0.948683, -0.316228, 0, 0.316228, 0.948683, -10, 0.8103, 2.9368)
 use_collision = true
 size = Vector3(4, 0.4, 6.3246)
 material = SubResource("mat_world")
 
-[node name="Gate" type="CSGBox3D" parent="Terrain"]
+[node name="Gate" type="AnimatableBody3D" parent="." unique_id=1950244040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -12)
-use_collision = true
-size = Vector3(3, 3.5, 0.6)
-material = SubResource("mat_gate")
 
-[node name="Player" parent="." node_paths=PackedStringArray("camera_rig") instance=ExtResource("1")]
+[node name="Mesh" type="MeshInstance3D" parent="Gate" unique_id=1658230012]
+mesh = SubResource("gate_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="Gate" unique_id=46111461]
+shape = SubResource("gate_shape")
+
+[node name="BeyondLight" type="OmniLight3D" parent="." unique_id=258179554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -15)
+light_color = Color(1, 0.82, 0.58, 1)
+light_energy = 5.0
+omni_range = 11.0
+
+[node name="FirstVoice" parent="." unique_id=700320667 instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2, -3.4)
+
+[node name="Puzzle" type="Node" parent="." unique_id=1111247471 node_paths=PackedStringArray("required_targets")]
+script = ExtResource("6")
+required_targets = [NodePath("../FirstVoice")]
+
+[node name="WorldRestorer" type="Node" parent="." unique_id=1795392120 node_paths=PackedStringArray("puzzle", "source", "gate", "sun", "world_environment", "beyond_light")]
+script = ExtResource("7")
+puzzle = NodePath("../Puzzle")
+source = NodePath("../FirstVoice")
+gate = NodePath("../Gate")
+sun = NodePath("../Sun")
+world_environment = NodePath("../WorldEnvironment")
+beyond_light = NodePath("../BeyondLight")
+
+[node name="GateVoice" type="AudioStreamPlayer" parent="WorldRestorer" unique_id=724306865]
+volume_db = -3.0
+
+[node name="Player" parent="." unique_id=1956943784 node_paths=PackedStringArray("camera_rig") instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 14)
 camera_rig = NodePath("../CameraRig")
 
-[node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("2")]
+[node name="CameraRig" parent="." unique_id=977921482 node_paths=PackedStringArray("target") instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 14)
 target = NodePath("../Player")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1151730723]
+
+[node name="ControlHint" type="Label" parent="UI" unique_id=1325647835 node_paths=PackedStringArray("player", "emitter")]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -90.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.96, 0.97, 0.9)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+script = ExtResource("8")
+player = NodePath("../../Player")
+emitter = NodePath("../../Player/ResonanceEmitter")
