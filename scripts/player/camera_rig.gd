@@ -20,7 +20,18 @@ extends Node3D
 ## 캐릭터 발에서 바라보는 지점까지의 높이(m).
 @export var focus_height: float = 1.4
 
+@export_group("Dash View")
+## 대시할 때 넓어지는 시야각(도). 어지러우면 0으로 끈다.
+@export_range(0.0, 25.0, 0.5) var dash_fov_boost: float = 7.0
+## 시야가 넓어지고 돌아오는 빠르기.
+@export_range(1.0, 20.0, 0.5) var dash_fov_speed: float = 6.0
+
+## 켜져 있는 동안 시야를 넓힌다. 캐릭터가 대시 상태에 맞춰 바꾼다.
+var wide_view: bool = false
+
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
+@onready var _camera: Camera3D = $SpringArm3D/Camera3D
+@onready var _base_fov: float = _camera.fov
 
 
 func _ready() -> void:
@@ -46,6 +57,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	var goal_fov: float = _base_fov + (dash_fov_boost if wide_view else 0.0)
+	_camera.fov = lerpf(_camera.fov, goal_fov, 1.0 - exp(-dash_fov_speed * delta))
 	if not is_instance_valid(target):
 		return
 	# 물리 보간된 위치를 따라가야 고주사율 화면에서 떨리지 않는다.

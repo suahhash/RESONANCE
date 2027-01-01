@@ -4,7 +4,7 @@ extends Label
 
 @export var player: Node3D
 @export var emitter: ResonanceEmitter
-@export_multiline var move_text: String = "W A S D   이동     마우스   둘러보기"
+@export_multiline var move_text: String = "W A S D   이동 (두 번 누르면 대시)     마우스   둘러보기"
 @export_multiline var resonance_text: String = "E   공명"
 ## 이만큼(m) 움직이면 다음 안내로 넘어간다.
 @export var move_distance: float = 2.5

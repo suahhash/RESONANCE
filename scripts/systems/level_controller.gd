@@ -1,5 +1,5 @@
 class_name LevelController
-extends Node3D
+extends Node
 ## 구역 전체에 적용되는 동작. 지금은 재시작만 맡는다.
 
 

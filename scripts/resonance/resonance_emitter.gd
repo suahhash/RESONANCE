@@ -80,7 +80,7 @@ func _deliver(radius: float) -> void:
 			continue
 		if _origin.distance_to(target.get_resonance_point()) <= radius:
 			_reached[target] = true
-			target.receive_wave(_wave_id)
+			target.receive_wave(_wave_id, _origin)
 
 
 func _update_visual(radius: float, strength: float) -> void:

@@ -14,6 +14,9 @@ uniform vec3 line_color : source_color = vec3(0.3, 0.32, 0.35);
 uniform vec3 restored_floor : source_color = vec3(0.15, 0.29, 0.31);
 uniform vec3 restored_wall : source_color = vec3(0.37, 0.33, 0.37);
 uniform vec3 wave_color : source_color = vec3(0.62, 0.95, 0.9);
+// 소리 오브젝트와 연결된 물체(문)가 스스로 내는 빛.
+uniform vec3 glow_color : source_color = vec3(0.0);
+uniform float glow_energy = 0.0;
 uniform float line_width : hint_range(0.005, 0.1) = 0.02;
 
 varying vec3 world_pos;
@@ -56,5 +59,6 @@ void fragment() {
 	float wave_gap = wave_radius - distance(world_pos, wave_origin);
 	float front = exp(-pow(wave_gap / 0.11, 2.0));
 	float trail = wave_gap > 0.0 ? exp(-wave_gap / 0.9) * 0.22 : 0.0;
-	EMISSION = wave_color * (front + trail) * wave_strength + wave_color * restore_edge * 0.35;
+	EMISSION = glow_color * glow_energy;
+	EMISSION += wave_color * (front + trail) * wave_strength + wave_color * restore_edge * 0.35;
 }

@@ -6,6 +6,9 @@ extends CharacterBody3D
 ## 추락 후 시작 지점으로 돌아왔을 때 발생한다.
 signal respawned
 
+const MOVE_ACTIONS: Array[StringName] = [
+	&"move_forward", &"move_back", &"move_left", &"move_right"]
+
 @export var camera_rig: CameraRig
 
 @export_group("Movement")
@@ -18,11 +21,22 @@ signal respawned
 ## 이동 방향으로 몸을 돌리는 빠르기.
 @export_range(1.0, 30.0, 0.5) var turn_speed: float = 10.0
 
+@export_group("Dash")
+## 대시 중 속도 배율. 1.2면 평소보다 20% 빠르다.
+@export_range(1.0, 3.0, 0.05) var dash_multiplier: float = 1.2
+## 같은 방향을 이 시간(초) 안에 두 번 누르면 대시한다.
+@export_range(0.1, 0.6, 0.01) var double_tap_time: float = 0.3
+
 @export_group("Recovery")
 ## 이 높이보다 아래로 떨어지면 시작 지점으로 돌아간다.
 @export var fall_limit_y: float = -8.0
 
+## 대시 중인지 여부. 이동 키를 모두 놓으면 끝난다.
+var is_dashing: bool = false
+
 var _spawn_transform: Transform3D
+var _last_tap_action: StringName = &""
+var _since_last_tap: float = INF
 
 @onready var _visual: Node3D = $Visual
 
@@ -47,9 +61,14 @@ func _physics_process(delta: float) -> void:
 	var yaw: float = camera_rig.get_yaw() if camera_rig != null else 0.0
 	var direction: Vector3 = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
 
+	_update_dash(input, delta)
+	if camera_rig != null:
+		camera_rig.wide_view = is_dashing
+	var speed: float = walk_speed * (dash_multiplier if is_dashing else 1.0)
+
 	var rate: float = deceleration if direction.is_zero_approx() else acceleration
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
-	horizontal = horizontal.move_toward(direction * walk_speed, rate * delta)
+	horizontal = horizontal.move_toward(direction * speed, rate * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 
@@ -64,8 +83,23 @@ func _physics_process(delta: float) -> void:
 func respawn() -> void:
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
+	is_dashing = false
 	# 순간 이동이 보간되어 화면을 가로지르는 것을 막는다.
 	reset_physics_interpolation()
 	if camera_rig != null:
+		camera_rig.wide_view = false
 		camera_rig.snap_to_target()
 	respawned.emit()
+
+
+func _update_dash(input: Vector2, delta: float) -> void:
+	_since_last_tap += delta
+	for action: StringName in MOVE_ACTIONS:
+		if not Input.is_action_just_pressed(action):
+			continue
+		if action == _last_tap_action and _since_last_tap <= double_tap_time:
+			is_dashing = true
+		_last_tap_action = action
+		_since_last_tap = 0.0
+	if input.is_zero_approx():
+		is_dashing = false
