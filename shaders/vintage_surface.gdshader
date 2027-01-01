@@ -76,9 +76,9 @@ void fragment() {
 			board = board * 7.0 + row * 13.0;
 		}
 		vec2 g = vec2(across + board, along + board * 3.1);
-		float wander = paint_noise(vec2(g.x * 5.0, g.y * 0.9));
-		float rings = sin(g.x * 95.0 + wander * 15.0 + paint_noise(vec2(g.x * 22.0, g.y * 2.0)) * 3.5) * 0.5 + 0.5;
-		float pores = paint_noise(vec2(g.x * 420.0, g.y * 11.0));
+		float wander = quick_noise(vec2(g.x * 5.0, g.y * 0.9)).x;
+		float rings = sin(g.x * 95.0 + wander * 15.0 + quick_noise(vec2(g.x * 22.0, g.y * 2.0)).x * 3.5) * 0.5 + 0.5;
+		float pores = quick_noise(vec2(g.x * 420.0, g.y * 11.0)).x;
 		float tone = (paint_hash(vec2(board, 1.0)) - 0.5) * 0.35;
 		float amount = clamp(rings * 0.55 + wander * 0.35 + (pores - 0.5) * 0.35 + tone, 0.0, 1.0);
 		base = mix(base, mix(deep, base, amount), wood_grain);
@@ -86,13 +86,13 @@ void fragment() {
 		roughness += (pores - 0.5) * 0.12;
 	}
 	if (dado_height > 0.0 && !lying) {
-		float edge = world_pos.y - dado_height + (paint_noise(vec2(uv.x * 30.0, 1.0)) - 0.5) * 0.006;
+		float edge = world_pos.y - dado_height + (quick_noise(vec2(uv.x * 30.0, 1.0)).x - 0.5) * 0.006;
 		float lower = 1.0 - smoothstep(0.0, 0.004, edge);
 		if (wallpaper > 0.0) {
 			// 옛 벽지의 가는 줄. 인쇄가 바래 군데군데 흐리다.
 			float stripe = smoothstep(0.30, 0.36, abs(fract(uv.x / 0.16) - 0.5)) * 0.6
 					+ (1.0 - smoothstep(0.012, 0.03, abs(fract(uv.x / 0.16) - 0.5))) * 0.7;
-			base = mix(base, deep, stripe * wallpaper * (0.45 + 0.55 * paint_noise(uv * 2.3)) * (1.0 - lower));
+			base = mix(base, deep, stripe * wallpaper * (0.45 + 0.55 * quick_noise(uv * 2.3).x) * (1.0 - lower));
 		}
 		base = mix(base, dado_color, lower);
 	}
@@ -100,7 +100,7 @@ void fragment() {
 		vec2 t = uv / weave_size;
 		float fade = 1.0 - smoothstep(0.25, 0.8, max(fwidth(t.x), fwidth(t.y)));
 		float thread = sin(t.x * 6.283) * sin(t.y * 6.283);
-		base *= 1.0 + (thread * 0.25 * fade + (paint_noise(uv * 90.0) - 0.5) * 0.3) * weave;
+		base *= 1.0 + (thread * 0.25 * fade + (quick_noise(uv * 90.0).x - 0.5) * 0.3) * weave;
 	}
 	if (use_model_color) {
 		base *= pow(COLOR.rgb, vec3(2.2)) * 2.0;
@@ -108,12 +108,14 @@ void fragment() {
 
 	// 닳은 자리, 얼룩, 갈라진 금, 그리고 붓 자국.
 	// 닳은 자리는 큰 얼룩이 아니라 잘게 부서진 가장자리를 갖는다.
-	float chips = paint_noise(uv * 3.1 + 5.0) * 0.42 + paint_noise(uv * 13.0) * 0.30 + paint_noise(uv * 47.0) * 0.28;
+	float chips = quick_noise(uv * 3.1 + 5.0).x * 0.42 + quick_noise(uv * 13.0).x * 0.30 + quick_noise(uv * 47.0).x * 0.28;
 	float patches = smoothstep(0.60, 0.74, chips) * 0.7;
-	float scratches = smoothstep(0.80, 0.90, paint_noise(uv * vec2(7.0, 95.0)) * 0.55 + paint_noise(uv * 4.0 + 8.0) * 0.45);
+	float scratches = smoothstep(0.80, 0.90, quick_noise(uv * vec2(7.0, 95.0)).x * 0.55 + quick_noise(uv * 4.0 + 8.0).x * 0.45);
 	base = mix(base, worn_color, clamp(patches * 0.75 + scratches * 0.6, 0.0, 1.0) * wear);
-	base *= 1.0 - stain * 0.45 * smoothstep(0.45, 0.85, paint_noise(uv * 1.1 + 2.0) * 0.7 + paint_noise(uv * 4.5) * 0.3);
-	base *= 1.0 - cracks * 0.55 * crack_lines(uv);
+	base *= 1.0 - stain * 0.45 * smoothstep(0.45, 0.85, quick_noise(uv * 1.1 + 2.0).x * 0.7 + quick_noise(uv * 4.5).x * 0.3);
+	if (cracks > 0.0) {
+		base *= 1.0 - cracks * 0.55 * crack_lines(uv);
+	}
 	base *= 1.0 + brush_strokes(uv + n.zy * 3.0, brush_size) * brush * 0.75;
 
 	ALBEDO = max(base, 0.0);

@@ -1,5 +1,26 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="FontFile" path="res://assets/fonts/LeagueGothic.ttf" id="latin"]
+[ext_resource type="FontFile" path="res://assets/fonts/GowunBatang-Bold.ttf" id="korean"]
+
+[sub_resource type="FontVariation" id="text"]
+base_font = ExtResource("korean")
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="wide"]
+base_font = ExtResource("korean")
+spacing_glyph = 6
+
+[sub_resource type="FontVariation" id="poster"]
+fallbacks = Array[Font]([ExtResource("korean")])
+base_font = ExtResource("latin")
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="poster_small"]
+fallbacks = Array[Font]([ExtResource("korean")])
+base_font = ExtResource("latin")
+spacing_glyph = 2
+
 [sub_resource type="StyleBoxEmpty" id="plain"]
 content_margin_left = 18.0
 content_margin_top = 8.0
@@ -31,12 +52,13 @@ content_margin_bottom = 3.0
 bg_color = Color(0.6, 1, 0.94, 1)
 
 [resource]
+default_font = SubResource("text")
 default_font_size = 20
-Button/colors/font_color = Color(0.8, 0.83, 0.86, 0.8)
-Button/colors/font_focus_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_color = Color(0.94, 0.89, 0.79, 0.72)
+Button/colors/font_focus_color = Color(0.97, 0.93, 0.85, 1)
+Button/colors/font_hover_color = Color(0.97, 0.93, 0.85, 1)
 Button/colors/font_pressed_color = Color(0.6, 1, 0.94, 1)
-Button/colors/font_disabled_color = Color(0.8, 0.83, 0.86, 0.5)
+Button/colors/font_disabled_color = Color(0.94, 0.89, 0.79, 0.45)
 Button/font_sizes/font_size = 24
 Button/styles/disabled = SubResource("plain")
 Button/styles/focus = SubResource("focus")
@@ -55,4 +77,22 @@ HSlider/styles/grabber_area = SubResource("fill")
 HSlider/styles/grabber_area_highlight = SubResource("fill_focus")
 HSlider/styles/slider = SubResource("track")
 HSlider/styles/focus = SubResource("focus")
-Label/colors/font_color = Color(0.92, 0.94, 0.96, 1)
+Label/colors/font_color = Color(0.94, 0.89, 0.79, 1)
+Byline/base_type = &"Label"
+Byline/colors/font_color = Color(0.94, 0.89, 0.79, 1)
+Byline/font_sizes/font_size = 34
+Byline/fonts/font = SubResource("poster_small")
+Heading/base_type = &"Label"
+Heading/font_sizes/font_size = 32
+Heading/fonts/font = SubResource("wide")
+Hint/base_type = &"Label"
+Hint/colors/font_color = Color(0.96, 0.92, 0.83, 0.94)
+Hint/colors/font_shadow_color = Color(0, 0, 0, 0.65)
+Hint/font_sizes/font_size = 22
+Poster/base_type = &"Label"
+Poster/font_sizes/font_size = 138
+Poster/fonts/font = SubResource("poster")
+Subtitle/base_type = &"Label"
+Subtitle/colors/font_color = Color(0.86, 0.65, 0.32, 1)
+Subtitle/font_sizes/font_size = 28
+Subtitle/fonts/font = SubResource("wide")

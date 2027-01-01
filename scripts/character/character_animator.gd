@@ -66,6 +66,7 @@ var _run_length: float = 2.0
 var _inhale: float = 0.0
 var _look: float = 0.0
 var _posture_tween: Tween
+var _head_tween: Tween
 
 
 func _ready() -> void:
@@ -130,6 +131,20 @@ func stand_taller(new_slump: float, seconds: float, delay: float = 0.0) -> void:
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_posture_tween.parallel().tween_property(self, "_inhale", 0.0, seconds * 0.55) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(seconds * 0.45)
+
+
+## 고개를 숙이거나 든다. 값은 bow와 같다.
+func move_head(new_bow: float, seconds: float) -> void:
+	if _head_tween != null:
+		_head_tween.kill()
+	_head_tween = create_tween()
+	_head_tween.tween_property(self, "bow", clampf(new_bow, -1.0, 1.0), seconds) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## 얼굴 한가운데의 위치.
+func get_face_position() -> Vector3:
+	return (_skeleton.global_transform * _skeleton.get_bone_global_pose(_bones["head"])) * Vector3(0.0, 0.12, 0.05)
 
 
 ## 지금 걷는 정도. 0이면 서 있고 1이면 완전히 걷는다.

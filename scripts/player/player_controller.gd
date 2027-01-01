@@ -94,6 +94,17 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+## 연출에서 몸을 이쪽으로 돌린다. 0이면 월드의 -Z를 본다.
+func face(yaw: float, seconds: float) -> void:
+	var start: float = _visual.rotation.y
+	var step: Callable = func(weight: float) -> void:
+		_visual.rotation.y = lerp_angle(start, yaw, weight)
+	# 물리 보간과 어긋나 떨리지 않도록 물리 시간에 맞춘다.
+	var tween: Tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(step, 0.0, 1.0, seconds)
+
+
 ## 추락했을 때 돌아올 지점을 바꾼다.
 func set_respawn_point(point: Transform3D) -> void:
 	_spawn_transform = point

@@ -444,6 +444,9 @@ func _build() -> void:
 		for kind: String in ["surface", "water", "gate"]:
 			var m := ShaderMaterial.new(); m.shader = load("res://shaders/city_%s.gdshader" % kind)
 			if kind == "surface" and r == "b": m.set_shader_parameter("dead_tint", Color(.92, .94, 1.0))
+			if kind == "surface":
+				m.set_shader_parameter("stroke_map", load("res://assets/textures/brush_strokes.png"))
+				m.set_shader_parameter("noise_map", load("res://assets/textures/noise_grid.png"))
 			ResourceSaver.save(m, DATA + "city_%s_%s.tres" % [kind, r]); mats[kind + r] = load(DATA + "city_%s_%s.tres" % [kind, r])
 		skins.append(mats["surface" + r])
 	var pane := ShaderMaterial.new(); pane.shader = load("res://shaders/city_window.gdshader")

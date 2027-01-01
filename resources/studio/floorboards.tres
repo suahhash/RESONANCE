@@ -1,6 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://shaders/vintage_surface.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/brush_strokes.png" id="strokes"]
+[ext_resource type="Texture2D" path="res://assets/textures/noise_grid.png" id="noise"]
 
 [resource]
 shader = ExtResource("1")
@@ -14,3 +16,5 @@ shader_parameter/plank_width = 0.13
 shader_parameter/wear = 0.22
 shader_parameter/worn_color = Color(0.33, 0.27, 0.225, 1)
 shader_parameter/stain = 0.5
+shader_parameter/stroke_map = ExtResource("strokes")
+shader_parameter/noise_map = ExtResource("noise")

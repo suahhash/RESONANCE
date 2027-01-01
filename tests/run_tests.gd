@@ -79,6 +79,8 @@ func _run() -> void:
 	_test_settings_storage()
 	await _test_settings_effect()
 	await _test_pause()
+	_test_resolution()
+	await _test_fonts()
 	await _test_full_playthrough()
 
 	DirAccess.remove_absolute(GameSettings.file_path)
@@ -1058,6 +1060,80 @@ func _test_pause() -> void:
 	_level.free()
 
 
+## 촘촘한 모니터에서는 3D만 적당한 해상도로 그리는지, 붓 자국 그림이 빠진 재질은 없는지 본다.
+func _test_resolution() -> void:
+	_check("해상도: 1080줄까지는 그대로", is_equal_approx(GameSettings.get_render_scale(720.0), 1.0)
+			and is_equal_approx(GameSettings.get_render_scale(1080.0), 1.0))
+	_check("해상도: 더 촘촘하면 1080줄로 그림", is_equal_approx(GameSettings.get_render_scale(1440.0), 0.75)
+			and is_equal_approx(GameSettings.get_render_scale(2160.0), 0.5))
+	GameSettings.set_value(self, "full_resolution", true)
+	_check("해상도: 설정을 켜면 최고 해상도", is_equal_approx(root.scaling_3d_scale, 1.0))
+	GameSettings.set_value(self, "full_resolution", false)
+	var bare: Array[String] = []
+	for folder: String in ["res://resources/world/", "res://resources/studio/", "res://resources/character/"]:
+		for file: String in ResourceLoader.list_directory(folder):
+			var material: ShaderMaterial = load(folder + file) as ShaderMaterial
+			if material == null:
+				continue
+			for uniform: Dictionary in material.shader.get_shader_uniform_list():
+				if uniform["name"] in ["stroke_map", "noise_map"] and material.get_shader_parameter(uniform["name"]) == null:
+					bare.append(file)
+	_check("해상도: 붓 자국 그림이 빠진 재질 없음 %s" % [bare], bare.is_empty())
+
+
+## 화면의 모든 글자가 지정한 글꼴 안에 있는지 본다. 없는 글자는 컴퓨터마다 다르게 보인다.
+func _test_fonts() -> void:
+	var korean: FontFile = load("res://assets/fonts/GowunBatang-Bold.ttf") as FontFile
+	var latin: FontFile = load("res://assets/fonts/LeagueGothic.ttf") as FontFile
+	var theme: Theme = load("res://scenes/ui/menu_theme.tres") as Theme
+	_check("글꼴: 기본은 고운바탕", (theme.default_font as FontVariation).base_font == korean)
+	_check("글꼴: 제목은 League Gothic",
+			(theme.get_font(&"font", &"Poster") as FontVariation).base_font == latin)
+	_check("글꼴: 만든 사람 이름은 League Gothic",
+			(theme.get_font(&"font", &"Byline") as FontVariation).base_font == latin)
+	var missing: Array[String] = []
+	var unthemed: Array[String] = []
+	for path: String in ["res://scenes/ui/title.tscn", "res://scenes/story/studio.tscn",
+			"res://scenes/levels/p0_test.tscn"]:
+		var scene: Node = (load(path) as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		for type: String in ["Label", "Button"]:
+			for node: Node in scene.find_children("*", type, true, false):
+				var control: Control = node as Control
+				var font: FontVariation = control.get_theme_font(&"font") as FontVariation
+				if font == null or not font.base_font in [korean, latin]:
+					unthemed.append(String(control.name))
+					continue
+				for letter: String in String(control.get(&"text")):
+					if letter != "\n" and not font.base_font.has_char(letter.unicode_at(0)) \
+							and not korean.has_char(letter.unicode_at(0)):
+						missing.append(letter)
+		scene.free()
+		paused = false
+	_check("글꼴: 글꼴이 빠진 글자칸 없음 %s" % [unthemed], unthemed.is_empty())
+	_check("글꼴: 글꼴에 없는 글자 없음 %s" % [missing], missing.is_empty())
+	_check("글꼴: 라이선스 파일이 함께 들어 있음",
+			FileAccess.file_exists("res://assets/fonts/LeagueGothic_OFL.txt")
+			and FileAccess.file_exists("res://assets/fonts/GowunBatang_OFL.txt"))
+
+
+## 얼굴이 화면 안에 크게 들어오고, 그 사이에 고개를 드는지 본다.
+func _check_close_up(ending: EndingDirector) -> void:
+	await create_timer(ending.look_back_time + ending.close_up_time + 0.1).timeout
+	var camera: Camera3D = ending.camera
+	var face: Vector3 = ending.animator.get_face_position()
+	var at: Vector2 = camera.unproject_position(face) / camera.get_viewport().get_visible_rect().size
+	_check("전체: 클로즈업에 얼굴이 들어옴 (%.2f, %.2f)" % [at.x, at.y],
+			not camera.is_position_behind(face) and at.x > 0.25 and at.x < 0.75 and at.y > 0.3 and at.y < 0.7)
+	_check("전체: 얼굴 가까이 다가감", camera.global_position.distance_to(face) < ending.close_up_distance + 0.15)
+	_check("전체: 주인공이 카메라 쪽을 봄",
+			absf(wrapf((_player.get_node("Visual") as Node3D).rotation.y, -PI, PI)) < 0.05)
+	var bowed: float = ending.animator.bow
+	await create_timer(ending.close_up_hold * 0.85).timeout
+	_check("전체: 클로즈업 동안 고개를 듦", bowed > 0.5 and ending.animator.bow < 0.0)
+
+
 ## 타이틀에서 종료 화면을 거쳐 다시 타이틀까지, 플레이어처럼 처음부터 끝까지 간다.
 func _test_full_playthrough() -> void:
 	change_scene_to_file(MAIN_SCENE)
@@ -1119,7 +1195,10 @@ func _test_full_playthrough() -> void:
 	var ending: EndingDirector = _level.get_node("EndingDirector") as EndingDirector
 	await _walk_to(Vector3(0, 0, -48), func() -> bool: return ending.has_ended)
 	_check("전체: 통로를 지나면 엔딩", ending.has_ended and not _player.input_enabled)
+	await _check_close_up(ending)
 	await ending.finished
+	_check("전체: 클로즈업이 끝나면 화각과 흐림이 돌아옴", absf(ending.camera.fov - _rig.get_camera().fov) < 0.5
+			and not (ending.camera.attributes as CameraAttributesPractical).dof_blur_far_enabled)
 	_check("전체: 엔딩에서 주인공이 곧게 섬",
 			(_player.get_node("Visual/Musician") as CharacterAnimator).slump < 0.01)
 	_check("전체: 종료 화면과 플레이 시간",

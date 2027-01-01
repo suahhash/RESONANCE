@@ -47,7 +47,7 @@ void fragment() {
 		color *= 1.0 + mix(herringbone(front), herringbone(side), turn) * weave * 0.45;
 	}
 	if (fleck > 0.0) {
-		float dots = mix(paint_noise(front * 260.0), paint_noise(side * 260.0), turn);
+		float dots = mix(quick_noise(front * 260.0).x, quick_noise(side * 260.0).x, turn);
 		color *= 1.0 + (smoothstep(0.62, 0.9, dots) - 0.16) * fleck * 0.7;
 	}
 	ALBEDO = max(color, 0.0);

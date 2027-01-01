@@ -24,11 +24,11 @@ void fragment() {
 	vec2 uv = n.y > 0.5 ? world_pos.xz : (n.x > n.z ? world_pos.zy : world_pos.xy);
 	vec3 color = pow(COLOR.rgb, vec3(2.2));
 	// UV.y가 1이면 회벽: 얼룩과 빗물 자국. 0이면 매끈한 물건.
-	float stain = value_noise(uv * vec2(1.7, 0.33)) * 0.6 + value_noise(uv * 5.0) * 0.25 + value_noise(uv * 17.0) * 0.15;
+	float stain = quick_noise(uv * vec2(1.7, 0.33)).y * 0.6 + quick_noise(uv * 5.0).y * 0.25 + quick_noise(uv * 17.0).y * 0.15;
 	color *= mix(1.0, 0.72 + 0.5 * stain, UV.y);
 	color *= 1.0 + brush_strokes(uv, mix(0.05, 0.16, UV.y)) * brush * 0.62;
 	// 물에 잠겼던 높이까지 어둡게 젖어 있다.
-	float tide = 1.0 - smoothstep(0.05, 0.75, world_pos.y + value_noise(uv * 2.3) * 0.35);
+	float tide = 1.0 - smoothstep(0.05, 0.75, world_pos.y + quick_noise(uv * 2.3).y * 0.35);
 	color *= 1.0 - 0.5 * tide * UV.y;
 	float grey = dot(color, vec3(0.3, 0.55, 0.15));
 	ALBEDO = mix(vec3(grey) * dead_tint, color, restored_at(world_pos));

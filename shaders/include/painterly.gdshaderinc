@@ -14,31 +14,23 @@ float paint_noise(vec2 p) {
 			mix(paint_hash(i + vec2(0.0, 1.0)), paint_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// 아래 두 그림은 tools/make_paint_texture.py가 위와 같은 수식으로 미리 그려 둔 것이다.
+// 화면의 점마다 붓질 아홉 개를 계산하던 것을 그림 한 번 읽기로 바꿔 훨씬 가볍다.
+uniform sampler2D stroke_map : hint_default_black, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D noise_map : hint_default_black, repeat_enable, filter_linear;
+const float STROKE_CELLS = 40.0;
+const float NOISE_SIZE = 512.0;
+
+// paint_noise와 value_noise(x는 앞의 것, y는 뒤의 것)를 그림에서 한 번에 읽는다.
+// 아주 가는 선이나 기울기를 구할 때는 정밀도가 모자라므로 원래 함수를 쓴다.
+vec2 quick_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	return textureLod(noise_map, (i + f + 0.5) / NOISE_SIZE, 0.0).rg;
+}
+
 // 짧은 붓질을 겹쳐 칠한 자국. size는 붓의 너비(m). 평균이 0이라 전체 밝기를 바꾸지 않는다.
-// 칸마다 붓질 하나를 놓고, 이웃 칸의 붓질이 서로 덮게 한다.
 float brush_strokes(vec2 p, float size) {
-	p /= size * 1.6;
-	vec2 cell = floor(p);
-	float top = -1.0;
-	float value = 0.5;
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			vec2 id = cell + vec2(float(x), float(y));
-			float order = paint_hash(id + 71.0);
-			if (order <= top) {
-				continue;
-			}
-			vec2 at = id + 0.5 + (vec2(paint_hash(id), paint_hash(id + 19.0)) - 0.5) * 0.7;
-			float turn = 0.55 + (paint_hash(id + 43.0) - 0.5) * 1.5;
-			vec2 away = p - at;
-			vec2 q = vec2(away.x * cos(turn) + away.y * sin(turn), away.y * cos(turn) - away.x * sin(turn));
-			// 붓털이 갈라진 끝.
-			float bristle = paint_noise(vec2(q.x * 1.5, q.y * 17.0) + id * 5.0);
-			if (abs(q.y) < 0.46 + bristle * 0.08 && abs(q.x) < 0.95 + bristle * 0.35) {
-				top = order;
-				value = paint_hash(id + 7.0) * 0.72 + bristle * 0.28;
-			}
-		}
-	}
-	return value - 0.5;
+	return texture(stroke_map, p / (size * 1.6 * STROKE_CELLS)).r - 0.5;
 }

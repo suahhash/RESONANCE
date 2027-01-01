@@ -392,6 +392,7 @@ max_height = 0.3
 [node name="PostureDirector" type="Node" parent="." node_paths=PackedStringArray("animator", "puzzles", "ending")]
 script = ExtResource("posture")
 animator = NodePath("../Player/Visual/Musician")
+ending_delay = 9.0
 puzzles = [NodePath("../Puzzle"), NodePath("../Puzzle2")]
 ending = NodePath("../EndingDirector")
 
@@ -419,9 +420,8 @@ offset_top = -90.0
 offset_bottom = -50.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.95, 0.96, 0.97, 0.9)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
-theme_override_font_sizes/font_size = 22
+theme = ExtResource("theme")
+theme_type_variation = &"Hint"
 horizontal_alignment = 1
 script = ExtResource("8")
 teach_move = false
@@ -484,18 +484,21 @@ custom_minimum_size = Vector2(480, 380)
 theme_override_constants/separation = 10
 
 [node name="Name" type="Label" parent="EndingUI/EndingScreen/Center/Box"]
-theme_override_font_sizes/font_size = 52
+theme_type_variation = &"Poster"
+theme_override_font_sizes/font_size = 112
 text = "RESONANCE"
 horizontal_alignment = 1
 
 [node name="Thanks" type="Label" parent="EndingUI/EndingScreen/Center/Box"]
+theme_type_variation = &"Byline"
+theme_override_font_sizes/font_size = 40
 text = "by Suah Baek"
 horizontal_alignment = 1
 
 [node name="PlayTime" type="Label" parent="EndingUI/EndingScreen/Center/Box"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(0.8, 0.84, 0.88, 0.85)
-theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.94, 0.89, 0.79, 0.9)
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
 
 [node name="Gap" type="Control" parent="EndingUI/EndingScreen/Center/Box"]
@@ -519,10 +522,11 @@ unique_name_in_owner = true
 text = "게임 종료"
 alignment = 0
 
-[node name="EndingDirector" type="Node" parent="." node_paths=PackedStringArray("trigger", "player", "rig", "camera", "pause_menu", "control_hint", "look_back", "farewell")]
+[node name="EndingDirector" type="Node" parent="." node_paths=PackedStringArray("trigger", "player", "animator", "rig", "camera", "pause_menu", "control_hint", "look_back", "farewell")]
 script = ExtResource("ending")
 trigger = NodePath("../EndTrigger")
 player = NodePath("../Player")
+animator = NodePath("../Player/Visual/Musician")
 rig = NodePath("../CameraRig")
 camera = NodePath("../StoryCamera")
 pause_menu = NodePath("../PauseMenu")

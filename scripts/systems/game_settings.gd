@@ -17,6 +17,7 @@ const DEFAULTS: Dictionary[String, Variant] = {
 	"dash_view": true,
 	"fullscreen": false,
 	"water_reflection": true,
+	"full_resolution": false,
 	"show_fps": false,
 	"film_look": true,
 	"film_strength": 1.0,
@@ -29,6 +30,9 @@ const LIMITS: Dictionary[String, Vector2] = {
 	"mouse_sensitivity": Vector2(0.2, 3.0),
 	"film_strength": Vector2(0.0, 1.0),
 }
+## 3D 화면을 그리는 세로 줄 수의 상한. 모니터가 더 촘촘하면 이만큼만 그려서 키운다.
+## 글자와 메뉴는 언제나 모니터의 해상도로 그린다.
+const RENDER_LINES: float = 1080.0
 const BUSES: Dictionary[String, StringName] = {
 	"volume_master": &"Master",
 	"volume_music": &"Music",
@@ -64,6 +68,7 @@ static func apply(tree: SceneTree) -> void:
 		AudioServer.set_bus_mute(bus, volume <= 0.001)
 		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.001)))
 	_apply_window_mode()
+	apply_resolution(tree)
 	tree.call_group(GROUP, &"apply_settings")
 
 
@@ -109,6 +114,16 @@ static func _cleaned(key: String, value: Variant) -> Variant:
 	if not (value is float or value is int) or is_nan(float(value)):
 		return DEFAULTS[key]
 	return clampf(float(value), LIMITS[key].x, LIMITS[key].y)
+
+
+## 창의 크기에 맞춰 3D 화면의 해상도를 정한다. 창 크기가 바뀔 때도 부른다.
+static func apply_resolution(tree: SceneTree) -> void:
+	_ensure_loaded()
+	tree.root.scaling_3d_scale = 1.0 if _values["full_resolution"] else get_render_scale(tree.root.size.y)
+
+
+static func get_render_scale(window_lines: float) -> float:
+	return clampf(RENDER_LINES / maxf(window_lines, 1.0), 0.4, 1.0)
 
 
 static func _apply_window_mode() -> void:

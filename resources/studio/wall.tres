@@ -1,6 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://shaders/vintage_surface.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/brush_strokes.png" id="strokes"]
+[ext_resource type="Texture2D" path="res://assets/textures/noise_grid.png" id="noise"]
 
 [resource]
 shader = ExtResource("1")
@@ -16,3 +18,5 @@ shader_parameter/cracks = 0.7
 shader_parameter/dado_height = 0.95
 shader_parameter/dado_color = Color(0.165, 0.205, 0.215, 1)
 shader_parameter/wallpaper = 0.55
+shader_parameter/stroke_map = ExtResource("strokes")
+shader_parameter/noise_map = ExtResource("noise")

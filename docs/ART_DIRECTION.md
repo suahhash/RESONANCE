@@ -53,3 +53,19 @@
 
 사진 무늬를 쓰지 않고 셰이더가 그린다. 그래서 이용 허락이 필요한 이미지가 없다.
 소품은 `tools/build_studio_props.gd`가 만들고, 위치는 `scenes/story/studio_props.tscn`에서 옮긴다.
+
+## 글자
+
+디렉터 결정(2027-01-02): 영문 제목은 **League Gothic**, 한글과 본문은 **고운바탕 Bold**.
+모든 화면은 `scenes/ui/menu_theme.tres` 하나를 쓴다. 새 글자칸은 Theme에 이 파일을 넣고 Theme Type Variation에서 종류를 고른다.
+
+| 종류 | 쓰는 곳 | 글꼴 |
+|---|---|---|
+| Poster | 타이틀과 엔딩의 RESONANCE | League Gothic |
+| Byline | by Suah Baek | League Gothic |
+| Subtitle, Heading | 공명, 설정 제목 | 고운바탕, 넓은 자간 |
+| Hint | 조작 안내 | 고운바탕, 그림자 |
+| 지정 없음 | 메뉴와 나머지 | 고운바탕 |
+
+색은 낡은 종이 같은 아이보리와 겨자색이고, 지금 선택된 메뉴만 막대와 같은 청록이다.
+문장 안의 키 이름(E, Q)은 한글과 높이를 맞추려고 고운바탕으로 둔다.

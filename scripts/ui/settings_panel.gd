@@ -18,6 +18,7 @@ const TOGGLES: Array[Array] = [
 	["fullscreen", "전체 화면"],
 	["film_look", "필름 효과"],
 	["water_reflection", "물에 비친 모습 (끄면 가벼워짐)"],
+	["full_resolution", "3D를 최고 해상도로 (켜면 무거워짐)"],
 	["show_fps", "초당 화면 수 표시"],
 ]
 

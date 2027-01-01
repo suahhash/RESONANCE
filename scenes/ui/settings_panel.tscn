@@ -27,7 +27,7 @@ anchor_bottom = 1.0
 theme_override_constants/separation = 26
 
 [node name="Heading" type="Label" parent="Center/Box"]
-theme_override_font_sizes/font_size = 32
+theme_type_variation = &"Heading"
 text = "설정"
 
 [node name="Rows" type="GridContainer" parent="Center/Box"]

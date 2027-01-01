@@ -1,9 +1,13 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://shaders/musician_surface.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/brush_strokes.png" id="strokes"]
+[ext_resource type="Texture2D" path="res://assets/textures/noise_grid.png" id="noise"]
 
 [resource]
 shader = ExtResource("1")
 shader_parameter/rough = 0.72
 shader_parameter/brush = 0.16
 shader_parameter/brush_size = 0.018
+shader_parameter/stroke_map = ExtResource("strokes")
+shader_parameter/noise_map = ExtResource("noise")

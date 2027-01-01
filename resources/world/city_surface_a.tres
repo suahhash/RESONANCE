@@ -1,6 +1,8 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://shaders/city_surface.gdshader" id="1_c775x"]
+[ext_resource type="Texture2D" path="res://assets/textures/brush_strokes.png" id="strokes"]
+[ext_resource type="Texture2D" path="res://assets/textures/noise_grid.png" id="noise"]
 
 [resource]
 render_priority = 0
@@ -11,3 +13,5 @@ shader_parameter/restore_edge = null
 shader_parameter/wave_color = null
 shader_parameter/wetness = null
 shader_parameter/dead_tint = null
+shader_parameter/stroke_map = ExtResource("strokes")
+shader_parameter/noise_map = ExtResource("noise")
