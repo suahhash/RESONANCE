@@ -36,6 +36,14 @@ const WEAK_VOLUME_DB: float = -16.0
 ## 울릴 때 나는 소리. 대상마다 다른 음을 넣는다.
 @export var voice_stream: AudioStream
 
+@export_group("Call")
+## 플레이어가 귀를 기울일 때(Listening) 이어지는 소리.
+@export var call_stream: AudioStream
+## 이 퍼즐이 풀린 뒤에야 부른다. 비워 두면 처음부터 부른다.
+@export var heard_after: PuzzleController
+## 바닥을 타고 가는 물결의 간격(m). 낮은 소리는 넓게, 높은 소리는 촘촘하게.
+@export_range(0.5, 6.0, 0.1) var call_spacing: float = 2.2
+
 var state: State = State.DORMANT
 ## 지금의 발광 세기. 연결된 문이 같은 값으로 빛난다.
 var glow_energy: float = 0.0
@@ -46,16 +54,24 @@ var _pulse: float = 0.0
 var _awake: float = 0.0
 var _time: float = 0.0
 var _material: StandardMaterial3D
+var _call: float = 0.0
 
 @onready var _tines: Node3D = $Tines
 @onready var _light: OmniLight3D = $Light
 @onready var _voice: AudioStreamPlayer3D = $Voice
+@onready var _call_voice: AudioStreamPlayer3D = $Call
 @onready var _full_volume_db: float = _voice.volume_db
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
 	_voice.stream = voice_stream
+	if call_stream is AudioStreamOggVorbis:
+		var loop: AudioStreamOggVorbis = call_stream.duplicate() as AudioStreamOggVorbis
+		loop.loop = true
+		_call_voice.stream = loop
+	else:
+		_call_voice.stream = call_stream
 	for child: Node in _tines.get_children():
 		(child as MeshInstance3D).material_override = get_glow_material()
 	_tines.scale = tine_scale
@@ -118,11 +134,29 @@ func wake() -> void:
 	activated.emit(self)
 
 
+## 아직 잠들어 있어 플레이어를 부를 수 있는지.
+func can_call() -> bool:
+	return state == State.DORMANT and (
+			heard_after == null or heard_after.state == PuzzleController.State.SOLVED)
+
+
+## 부름의 세기(0~1)와 다 켜졌을 때의 크기를 정한다. Listening이 매 프레임 부른다.
+func set_call(strength: float, full_volume_db: float) -> void:
+	_call = strength
+	if strength <= 0.0:
+		if _call_voice.playing:
+			_call_voice.stop()
+		return
+	_call_voice.volume_db = full_volume_db + linear_to_db(strength)
+	if not _call_voice.playing and _call_voice.stream != null:
+		_call_voice.play()
+
+
 func _apply_visual() -> void:
 	# 잠든 상태에서도 아주 약하게 숨 쉬듯 빛나 존재를 알린다.
 	var breath: float = 0.35 + 0.25 * sin(_time * 1.6)
-	glow_energy = lerpf(breath, 1.6, _awake) + _pulse * 3.0
-	glow_light_energy = lerpf(breath * 0.5, 1.6, _awake) + _pulse * 3.0
+	glow_energy = lerpf(breath, 1.6, _awake) + _pulse * 3.0 + _call * 0.9
+	glow_light_energy = lerpf(breath * 0.5, 1.6, _awake) + _pulse * 3.0 + _call * 0.7
 	_material.emission_energy_multiplier = glow_energy
 	_light.light_energy = glow_light_energy
 	# 색을 구별하지 못해도 알 수 있도록 떨림과 형태 변화를 함께 준다.

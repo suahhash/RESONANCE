@@ -45,6 +45,7 @@
 | 낮은 막대 | D4 | `temp_piano_d4_low.ogg` | `LowVoice` > Voice Stream |
 | 높은 막대 | D5 | `temp_piano_d5_high.ogg` | `HighVoice` > Voice Stream |
 
+- 귀를 기울일 때(Q) 이어지는 부름은 `temp_call_a4_first`, `temp_call_d4_low`, `temp_call_d5_high.ogg`이다. 각 막대의 Call Stream에서 바꾼다. 막대와 같은 음으로, 끝과 처음이 이어지는 모노 파일로 만든다(모노라야 방향이 또렷하다).
 - 한 음씩 연주하고 잔향까지 담는다. 끝이 잘리지 않도록 마지막 1~2초는 서서히 줄인다.
 - 길이는 9초 이하로 한다. 더 길면 연달아 공명할 때 앞 소리가 잘린다(동시 발음 6개 × 쿨다운 1.5초).
 
@@ -57,3 +58,4 @@
 ## 오디오 버스
 
 `Music`, `Ambience`, `SFX`가 `Master`로 모인다. `Master`의 리미터가 소리가 겹쳐 깨지는 것을 막는다.
+`Music`과 `Ambience`에는 귀를 기울일 때만 켜지는 효과(먹먹하게, 작게)가 있다. 버스 음량은 설정 화면이 쓰므로 건드리지 않는다.

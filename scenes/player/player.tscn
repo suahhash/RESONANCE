@@ -7,6 +7,11 @@
 [ext_resource type="PackedScene" path="res://assets/models/musician.glb" id="5"]
 [ext_resource type="Script" path="res://scripts/character/footsteps.gd" id="6"]
 [ext_resource type="AudioStream" path="res://resources/footsteps_stone.tres" id="7"]
+[ext_resource type="Script" path="res://scripts/resonance/listening.gd" id="8"]
+[ext_resource type="Shader" path="res://shaders/listening_veil.gdshader" id="9"]
+
+[sub_resource type="ShaderMaterial" id="mat_veil"]
+shader = ExtResource("9")
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -50,3 +55,23 @@ max_polyphony = 8
 bus = &"SFX"
 script = ExtResource("6")
 animator = NodePath("../Visual/Musician")
+
+[node name="Listening" type="Node3D" parent="." node_paths=PackedStringArray("player", "animator", "veil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("8")
+player = NodePath("..")
+animator = NodePath("../Visual/Musician")
+veil = NodePath("Screen/Veil")
+
+[node name="Screen" type="CanvasLayer" parent="Listening"]
+layer = 0
+
+[node name="Veil" type="ColorRect" parent="Listening/Screen"]
+visible = false
+material = SubResource("mat_veil")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

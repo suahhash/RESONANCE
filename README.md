@@ -20,6 +20,7 @@
 | 시점 | 마우스 |
 | 살펴보기와 돌아가기, 연주하기 (작업실) | F |
 | 오프닝 건너뛰기 | Enter 길게 누르기 |
+| 귀 기울이기 | Q 누르고 있기 |
 | 공명 | E |
 | 처음부터 다시 | R |
 | 일시정지, 설정 | ESC |
@@ -35,6 +36,15 @@
 
 오프닝 없이 바로 시작하려면 `scenes/levels/p0_test.tscn`을 연 상태에서 **현재 씬 실행**(Mac ⌘R, Windows F6)을 누른다.
 
+## 실행 파일 만들기
+
+완성된 파일은 `build` 폴더에 있다(용량이 커서 Git에는 올라가지 않는다). 다른 사람에게는 이 파일만 주면 되고, Godot은 필요 없다.
+
+- Mac: `RESONANCE_mac.zip`을 풀고 `RESONANCE`를 연다. 다른 Mac에서 "확인할 수 없는 개발자"라고 막으면 **시스템 설정 > 개인정보 보호 및 보안** 아래쪽의 **그래도 열기**를 누른다. Apple 공증을 받지 않아서 그렇다.
+- Windows(64비트): `RESONANCE_windows.zip`을 풀고 `RESONANCE.exe`를 연다. 파란 경고가 나오면 **추가 정보 > 실행**을 누른다.
+
+게임을 고친 뒤 직접 만들려면 **에디터 > 내보내기 템플릿 관리**에서 템플릿을 받고(약 1.3GB, 한 번만), **프로젝트 > 내보내기**에서 macOS나 Windows를 골라 **프로젝트 내보내기**를 누른다. 설정은 `export_presets.cfg`에 있다.
+
 ## 자주 만지는 수치
 
 씬 목록에서 노드를 고르면 오른쪽 인스펙터에 나온다.
@@ -45,6 +55,9 @@
 | 대시 속도, 두 번 누르는 간격 | `Player` > Dash Multiplier, Double Tap Time |
 | 문 표면 밝기 | `Gate/Glow` > Panel Ratio |
 | 구부정한 정도, 보폭, 뛸 때 뜨는 높이 | `player.tscn`의 `Musician` > Slump, Stride, Bounce |
+| 퍼즐을 풀 때마다 자세가 펴지는 정도와 시간 | `PostureDirector` > Slump Steps, Rise Time |
+| 귀를 기울일 때의 속도, 음악이 물러나는 정도 | `player.tscn`의 `Listening` > Move Ratio, Duck Db |
+| 막대가 부르는 소리, 물결 간격, 부르기 시작하는 때 | `FirstVoice` > Call Stream, Call Spacing, Heard After |
 | 구두 소리 크기 | `player.tscn`의 `Footsteps` > Soft, Hard Volume Db |
 | 마우스 감도, 상하 반전 | `CameraRig` > Mouse Sensitivity, Invert Y |
 | 파동이 퍼지는 거리, 빠르기, 대기 시간 | `scenes/player/player.tscn`의 `ResonanceEmitter` |
@@ -75,7 +88,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 | 증상 | 확인할 것 |
 |---|---|
 | 게임 화면은 보이는데 마우스와 키보드가 모두 안 먹는다 | 게임 탭 왼쪽 첫 번째 **일시 중단** 버튼이 파랗게 켜져 있으면 눌러서 끈다. 그래도 안 되면 ■로 정지하고 ▶로 다시 실행한 뒤 게임 화면을 클릭한다 |
-| E나 R이 안 먹거나 지형이 분홍색/검은색이다 | 메뉴의 **프로젝트 > 현재 프로젝트 새로고침**으로 설정을 다시 읽는다 |
+| E, R, Q가 안 먹거나 지형이 분홍색/검은색이다 | 메뉴의 **프로젝트 > 현재 프로젝트 새로고침**으로 설정을 다시 읽는다 |
 | R을 눌러도 재시작되지 않는다 | 씬 목록의 `LevelController` 노드에 스크립트 아이콘이 있는지 본다. 없으면 `scripts/systems/level_controller.gd`를 끌어다 놓는다 |
 | 클래스를 찾을 수 없다는 오류 | 위의 `--import`를 먼저 실행하거나 에디터를 다시 연다 |
 | 커서가 사라져 창을 닫기 어렵다 | ESC를 누르면 일시정지되고 커서가 나온다 |

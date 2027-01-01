@@ -30,6 +30,10 @@ const SAMPLES: int = 96
 ## 구부정한 정도. 1이면 캐릭터 시트의 네 번째 자세, 0이면 곧게 선다.
 @export_range(0.0, 1.0, 0.05) var slump: float = 1.0
 
+## 귀를 기울이는 정도(0~1)와 그쪽. 고개를 들어 그쪽으로 돌린다.
+var attention: float = 0.0
+var attention_point: Vector3
+
 @export_group("Gait")
 ## 이 속도(m/s)까지는 걷고, 그 뒤로 뛰는 동작이 섞인다.
 @export var walk_until: float = 2.3
@@ -56,6 +60,9 @@ var _hips_rest: Vector3
 var _hips_height: float = 0.0
 var _walk_length: float = 1.0
 var _run_length: float = 2.0
+var _inhale: float = 0.0
+var _look: float = 0.0
+var _posture_tween: Tween
 
 
 func _ready() -> void:
@@ -93,12 +100,33 @@ func _process(delta: float) -> void:
 	_turn_lean = lerpf(_turn_lean, clampf(yaw_speed * 0.03, -0.14, 0.14) * get_walk_amount(),
 			1.0 - exp(-6.0 * delta))
 
+	var look_goal: float = 0.0
+	if attention > 0.0:
+		# 뼈대는 +Z를 바라본다. 목이 돌아가는 만큼만 돌린다.
+		var local: Vector3 = _skeleton.to_local(attention_point)
+		look_goal = clampf(atan2(local.x, local.z), -1.15, 1.15) * attention
+	_look = lerpf(_look, look_goal, 1.0 - exp(-5.0 * delta))
+
 	var before: float = _phase
 	_phase = fposmod(_phase + _speed / get_stride_length() * delta, 1.0)
 	_pose(delta)
 	# 왼발은 0, 오른발은 0.5에서 땅에 닿는다.
 	if goal > 0.3 and get_walk_amount() > 0.35 and (_phase < before or (before < 0.5 and _phase >= 0.5)):
 		foot_struck.emit(clampf(remap(_speed, 1.0, 4.8, 0.3, 1.0), 0.0, 1.0))
+
+
+## 숨을 크게 들이쉬며 몸을 편다. 가슴이 먼저 올라오고, 내쉬면서 새 자세에 머문다.
+func stand_taller(new_slump: float, seconds: float, delay: float = 0.0) -> void:
+	if _posture_tween != null:
+		_posture_tween.kill()
+	_posture_tween = create_tween()
+	_posture_tween.tween_interval(maxf(delay, 0.001))
+	_posture_tween.tween_property(self, "slump", clampf(new_slump, 0.0, 1.0), seconds) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_posture_tween.parallel().tween_property(self, "_inhale", 1.0, seconds * 0.45) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_posture_tween.parallel().tween_property(self, "_inhale", 0.0, seconds * 0.55) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(seconds * 0.45)
 
 
 ## 지금 걷는 정도. 0이면 서 있고 1이면 완전히 걷는다.
@@ -154,7 +182,7 @@ func _pose(delta: float) -> void:
 		# 팔은 반대쪽 다리와 함께, 조금 늦게 따라 흔들린다.
 		var arm_time: float = t + 0.5 - 0.04
 		var swing: float = cos(arm_time * TAU)
-		var reach: float = lerpf(17.0, 25.0, run) * swing - lerpf(2.0, 7.0, run)
+		var reach: float = lerpf(17.0, 25.0, run) * lerpf(1.25, 1.0, slump) * swing - lerpf(2.0, 7.0, run)
 		var bend: float = lerpf(13.0 + 7.0 * swing, 52.0 + 12.0 * swing, run)
 		var upper: float = deg_to_rad(reach * walk - 1.5 * slump * (1.0 - walk))
 		var hang: float = -out * deg_to_rad(lerpf(14.0, 11.0, walk * run) + breath * 0.3)
@@ -184,14 +212,19 @@ func _pose(delta: float) -> void:
 			* Quaternion(Vector3.RIGHT, deg_to_rad(3.0 * slump + lean * 0.35 + breath * 0.4)))
 	_rotate("chest", Quaternion(Vector3.UP, deg_to_rad(lerpf(5.0, 8.0, run)) * twist * walk)
 			* Quaternion(Vector3.BACK, -deg_to_rad(1.0 * step * walk))
-			* Quaternion(Vector3.RIGHT, deg_to_rad(6.5 * slump + lean * 0.2 + breath * 0.6)))
+			* Quaternion(Vector3.RIGHT, deg_to_rad(6.5 * slump + lean * 0.2 + breath * 0.6 - 5.0 * _inhale)))
+	# 몸이 펴지면 어깨가 뒤로 열리고 목이 길어진다. 뒤에서 따라가는 카메라로도 알아볼 수 있게 한다.
+	var open: float = clampf(1.0 - slump + 0.5 * _inhale, 0.0, 1.3)
+	_shift("upper_arm_L", Vector3(0.013, 0.012, -0.014) * open)
+	_shift("upper_arm_R", Vector3(-0.013, 0.012, -0.014) * open)
+	_shift("neck", Vector3(0.0, 0.016, -0.004) * open)
 	# 머리는 몸이 흔들려도 앞을 본다. 걸음마다 고개가 아주 조금 끄덕인다.
 	var nod: float = sin((_phase - 0.05) * 2.0 * TAU) * walk
-	_rotate("neck", Quaternion(Vector3.UP, -deg_to_rad(lerpf(2.5, 4.0, run)) * twist * walk)
-			* Quaternion(Vector3.RIGHT, deg_to_rad(11.0 * slump - lean * 0.5 + nod * 0.8)))
-	_rotate("head", Quaternion(Vector3.UP, -deg_to_rad(1.5) * twist * walk)
+	_rotate("neck", Quaternion(Vector3.UP, _look * 0.4 - deg_to_rad(lerpf(2.5, 4.0, run)) * twist * walk)
+			* Quaternion(Vector3.RIGHT, deg_to_rad(11.0 * slump - lean * 0.5 + nod * 0.8 - 3.0 * _inhale - 4.0 * attention * slump)))
+	_rotate("head", Quaternion(Vector3.UP, _look * 0.6 - deg_to_rad(1.5) * twist * walk)
 			* Quaternion(Vector3.BACK, deg_to_rad(8.0 * idle + 1.0 * sway) - _turn_lean * 0.5)
-			* Quaternion(Vector3.RIGHT, deg_to_rad(4.5 * slump - lean * 0.45 - breath * 0.4 + nod * 0.6)))
+			* Quaternion(Vector3.RIGHT, deg_to_rad(4.5 * slump - lean * 0.45 - breath * 0.4 + nod * 0.6 - 4.0 * _inhale - 5.0 * attention * slump)))
 
 
 ## 엉덩이 높이를 그대로 뒀을 때 발바닥의 가장 낮은 곳(뒤꿈치, 앞꿈치, 발끝)의 높이.
@@ -249,6 +282,11 @@ func _smooth_cycle(keys: Array) -> PackedFloat32Array:
 				(t - times[1]) / (times[2] - times[1]),
 				times[2] - times[1], times[0] - times[1], times[3] - times[1])
 	return curve
+
+
+func _shift(bone: String, offset: Vector3) -> void:
+	_skeleton.set_bone_pose_position(_bones[bone],
+			_skeleton.get_bone_rest(_bones[bone]).origin + offset)
 
 
 func _rotate(bone: String, pose: Quaternion) -> void:

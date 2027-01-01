@@ -46,11 +46,13 @@ var _solidity: float = 1.0
 var _fade_tween: Tween
 
 @onready var _visual: Node3D = $Visual
+@onready var _listening: Listening = $Listening
 
 
 func _ready() -> void:
 	_spawn_transform = global_transform
 	($ResonanceEmitter as ResonanceEmitter).is_enabled = can_resonate
+	_listening.is_enabled = can_resonate
 	if camera_rig == null:
 		push_warning("PlayerController: camera_rig가 비어 있어 월드 방향 기준으로 이동합니다.")
 
@@ -74,7 +76,9 @@ func _physics_process(delta: float) -> void:
 	_update_dash(input, delta)
 	if camera_rig != null:
 		camera_rig.wide_view = is_dashing
+		camera_rig.narrow_view = _listening.amount
 	var speed: float = walk_speed * (dash_multiplier if is_dashing else 1.0)
+	speed *= lerpf(1.0, _listening.move_ratio, _listening.amount)
 
 	var rate: float = deceleration if direction.is_zero_approx() else acceleration
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
@@ -153,5 +157,6 @@ func _update_dash(input: Vector2, delta: float) -> void:
 			is_dashing = true
 		_last_tap_action = action
 		_since_last_tap = 0.0
-	if input.is_zero_approx():
+	# 귀를 기울이는 동안에는 달리지 않는다.
+	if input.is_zero_approx() or _listening.is_listening():
 		is_dashing = false

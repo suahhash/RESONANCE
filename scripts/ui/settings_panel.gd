@@ -13,7 +13,7 @@ const SLIDERS: Array[Array] = [
 ]
 const TOGGLES: Array[Array] = [
 	["invert_y", "마우스 상하 반전"],
-	["dash_view", "대시할 때 시야 넓히기"],
+	["dash_view", "시야가 넓어지고 좁아지는 효과"],
 	["fullscreen", "전체 화면"],
 ]
 

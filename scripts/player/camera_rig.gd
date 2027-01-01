@@ -26,6 +26,12 @@ extends Node3D
 ## 시야가 넓어지고 돌아오는 빠르기.
 @export_range(1.0, 20.0, 0.5) var dash_fov_speed: float = 6.0
 
+@export_group("Listening View")
+## 귀를 기울일 때 좁아지는 시야각(도). 0이면 끈다.
+@export_range(0.0, 25.0, 0.5) var listen_fov_cut: float = 6.0
+
+## 귀를 기울인 정도(0~1)만큼 시야를 좁힌다. 캐릭터가 바꾼다.
+var narrow_view: float = 0.0
 ## 켜져 있는 동안 시야를 넓힌다. 캐릭터가 대시 상태에 맞춰 바꾼다.
 var wide_view: bool = false
 ## 연출 중에는 꺼서 마우스로 시점이 돌아가지 않게 한다.
@@ -67,7 +73,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	var goal_fov: float = _base_fov + (dash_fov_boost if wide_view and _user_dash_view else 0.0)
+	var goal_fov: float = _base_fov
+	if _user_dash_view:
+		goal_fov += (dash_fov_boost if wide_view else 0.0) - listen_fov_cut * narrow_view
 	_camera.fov = lerpf(_camera.fov, goal_fov, 1.0 - exp(-dash_fov_speed * delta))
 	if not is_instance_valid(target):
 		return

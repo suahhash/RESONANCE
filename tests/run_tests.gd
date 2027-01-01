@@ -7,7 +7,7 @@ const STUDIO_SCENE: String = "res://scenes/story/studio.tscn"
 const LEVEL_SCENE: String = "res://scenes/levels/p0_test.tscn"
 const MOVE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right"]
-const OTHER_ACTIONS: Array[StringName] = [&"resonance", &"restart", &"pause", &"interact", &"skip"]
+const OTHER_ACTIONS: Array[StringName] = [&"resonance", &"listen", &"restart", &"pause", &"interact", &"skip"]
 
 var _passed: int = 0
 var _failed: int = 0
@@ -34,6 +34,9 @@ func _run() -> void:
 		_check("입력 정의: %s" % action,
 				InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty())
 
+	_check("소리: 깨짐을 막는 리미터가 켜져 있음", AudioServer.get_bus_effect_count(0) == 1
+			and AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter
+			and AudioServer.is_bus_effect_enabled(0, 0))
 	await _test_landing()
 	await _test_directions()
 	await _test_speed_and_stop()
@@ -60,6 +63,9 @@ func _run() -> void:
 	await _test_checkpoint()
 	await _test_music_layers()
 	await _test_progress_without_music()
+	await _test_posture()
+	await _test_listening()
+	await _test_listening_second_area()
 	await _test_hint()
 	await _test_restart()
 	await _test_resonance_tail()
@@ -518,12 +524,146 @@ func _test_progress_without_music() -> void:
 	AudioServer.set_bus_mute(bus, false)
 
 
+func _test_posture() -> void:
+	await _reset(Vector3(-10, 2.05, -1))
+	var musician: CharacterAnimator = _player.get_node("Visual/Musician") as CharacterAnimator
+	var skeleton: Skeleton3D = musician.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var head: int = skeleton.find_bone("head")
+	var second: PuzzleController = _level.get_node("Puzzle2") as PuzzleController
+	await _frames(30)
+	var heights: Array[float] = [skeleton.get_bone_global_pose(head).origin.y]
+	_check("자세: 처음에는 구부정함", is_equal_approx(musician.slump, 1.0))
+	_emitter.try_emit()
+	await _frames(40)
+	_check("자세: 퍼즐을 푼 순간에는 아직 그대로", musician.slump > 0.95)
+	await _frames(330)
+	heights.append(skeleton.get_bone_global_pose(head).origin.y)
+	_check("자세: 첫 퍼즐을 풀면 조금 펴짐", is_equal_approx(musician.slump, 0.55))
+	_player.respawn()
+	await _frames(20)
+	_check("자세: 떨어졌다 돌아와도 유지됨", is_equal_approx(musician.slump, 0.55))
+	second.puzzle_solved.emit(second.puzzle_id)
+	await _frames(400)
+	heights.append(skeleton.get_bone_global_pose(head).origin.y)
+	_check("자세: 두 번째 퍼즐을 풀면 더 펴짐", is_equal_approx(musician.slump, 0.2))
+	_check("자세: 펴질수록 머리가 높아짐 (+%.1f, +%.1fcm)" % [
+			(heights[1] - heights[0]) * 100.0, (heights[2] - heights[1]) * 100.0],
+			heights[1] > heights[0] + 0.005 and heights[2] > heights[1] + 0.005)
+	_check("자세: 펴진 뒤에도 발이 바닥에 닿음",
+			absf(_lowest_sole(skeleton) - _player.global_position.y) < 0.015)
+	# 자세 연출을 없애도 진행은 막히지 않는다.
+	await _reset(Vector3(-10, 2.05, -1))
+	_level.get_node("PostureDirector").free()
+	_emitter.try_emit()
+	await _frames(200)
+	_check("자세: 연출이 없어도 통로가 열림", _restorer.is_passage_open)
+
+
+func _test_listening() -> void:
+	await _reset(Vector3(0, 0.05, 2))
+	var listening: Listening = _player.get_node("Listening") as Listening
+	var musician: CharacterAnimator = _player.get_node("Visual/Musician") as CharacterAnimator
+	var skeleton: Skeleton3D = musician.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var call_voice: AudioStreamPlayer3D = _target.get_node("Call") as AudioStreamPlayer3D
+	var low: ResonanceTarget = _level.get_node("LowVoice") as ResonanceTarget
+	(_player.get_node("Visual") as Node3D).rotation.y = 0.0
+	_check("청취: 누르기 전에는 부르지 않음", not call_voice.playing and listening.amount == 0.0)
+	Input.action_press(&"listen")
+	await _frames(60)
+	_check("청취: 누르고 있으면 막대가 이어지는 소리로 부름", listening.amount == 1.0
+			and call_voice.playing and (call_voice.stream as AudioStreamOggVorbis).loop)
+	_check("청취: 다음 구역의 소리는 아직 안 들림",
+			listening.get_level(low) == 0.0 and listening.get_nearest() == _target)
+	_check("청취: 음악과 바람이 물러남", _duck_of(&"Music") < -10.0 and _duck_of(&"Ambience") < -10.0)
+	await _frames(40)
+	# 막대는 왼쪽 앞에 있다. 얼굴이 그쪽을 향해야 한다.
+	var face: Vector3 = (skeleton.global_transform * skeleton.get_bone_global_pose(
+			skeleton.find_bone("head"))).basis.z
+	var toward: Vector3 = _target.global_position - _player.global_position
+	_check("청취: 소리 나는 쪽으로 고개를 돌림", rad_to_deg(absf(
+			Vector2(face.x, face.z).angle_to(Vector2(toward.x, toward.z)))) < 12.0)
+	var far_volume: float = call_voice.volume_db
+	await _move([&"move_forward"], 90, false)
+	_check("청취: 천천히 걸음 (%.1fm/s)" % _horizontal_speed(),
+			absf(_horizontal_speed() - _player.walk_speed * listening.move_ratio) < 0.1)
+	_release_all()
+	_player.global_position = Vector3(-10, 2.05, -1)
+	await _frames(20)
+	_check("청취: 가까워지면 더 크게 들림", call_voice.volume_db > far_volume + 3.0)
+	# 일시정지하면 서서히 멎고, 풀면 이어진다.
+	paused = true
+	await _frames(70)
+	_check("청취: 일시정지하면 멎음", listening.amount == 0.0 and not call_voice.playing)
+	paused = false
+	await _frames(60)
+	_check("청취: 이어하면 다시 들림", listening.amount == 1.0)
+	_emitter.try_emit()
+	await _frames(100)
+	_check("청취: 귀를 기울인 채로 깨울 수 있고, 깨어난 막대는 더 부르지 않음",
+			_puzzle.state == PuzzleController.State.SOLVED and not call_voice.playing)
+	_check("청취: 이제 다음 구역의 소리가 부름", listening.get_nearest() == low)
+	Input.action_release(&"listen")
+	await _frames(70)
+	_check("청취: 놓으면 모두 원래대로", listening.amount == 0.0
+			and not AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(&"Music"), 0)
+			and not AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(&"Ambience"), 1)
+			and not (_player.get_node("Listening/Screen/Veil") as ColorRect).visible)
+
+
+func _test_listening_second_area() -> void:
+	await _reset(Vector3(0, 0.05, -24))
+	var listening: Listening = _player.get_node("Listening") as Listening
+	var low: ResonanceTarget = _level.get_node("LowVoice") as ResonanceTarget
+	var high: ResonanceTarget = _level.get_node("HighVoice") as ResonanceTarget
+	_target.wake()
+	Input.action_press(&"listen")
+	await _frames(60)
+	_check("청취: 두 막대가 함께 부름",
+			listening.get_level(low) == 1.0 and listening.get_level(high) == 1.0)
+	_check("청취: 물결의 간격과 소리로도 구별됨", low.call_spacing > high.call_spacing * 2.0
+			and low.call_stream != high.call_stream)
+	low.wake()
+	high.wake()
+	await _frames(90)
+	_check("청취: 찾을 소리가 없으면 음악은 그대로 들림", listening.amount == 1.0
+			and listening.get_nearest() == null and absf(_duck_of(&"Music")) < 0.1
+			and _duck_of(&"Ambience") < -10.0)
+	_player.input_enabled = false
+	await _frames(70)
+	_check("청취: 연출 중에는 끝나고 효과가 남지 않음", listening.amount == 0.0
+			and not AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index(&"Ambience"), 0)
+			and not (_player.get_node("Listening/Screen/Veil") as ColorRect).visible)
+	# 누른 채로 장면이 사라져도 소리가 먹먹하게 남지 않는다.
+	_player.input_enabled = true
+	await _frames(40)
+	_level.free()
+	_level = null
+	_check("청취: 누른 채로 장면을 떠나도 먹먹함이 남지 않음",
+			_duck_of(&"Ambience") == 0.0 and _duck_of(&"Music") == 0.0)
+	Input.action_release(&"listen")
+
+
+## 귀 기울이기가 버스를 줄인 정도(dB). 꺼져 있으면 0.
+func _duck_of(bus_name: StringName) -> float:
+	var bus: int = AudioServer.get_bus_index(bus_name)
+	for i: int in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, i) is AudioEffectAmplify:
+			return ((AudioServer.get_bus_effect(bus, i) as AudioEffectAmplify).volume_db
+					if AudioServer.is_bus_effect_enabled(bus, i) else 0.0)
+	return 0.0
+
+
 func _test_hint() -> void:
 	await _reset()
 	var hint: ControlHint = _level.get_node("UI/ControlHint") as ControlHint
 	_check("오프닝에서 배운 이동은 다시 안내하지 않음", hint.text == "")
 	await _move([&"move_forward"], 60)
-	_check("움직이면 공명 안내", hint.text == hint.resonance_text)
+	_check("움직이면 귀 기울이기와 공명 안내",
+			hint.text.contains(hint.listen_text) and hint.text.contains(hint.resonance_text))
+	Input.action_press(&"listen")
+	await _frames(60)
+	Input.action_release(&"listen")
+	_check("귀를 기울여 보면 공명 안내만 남음", hint.text == hint.resonance_text)
 	_emitter.try_emit()
 	# 안내는 화면 프레임 기준으로 사라지므로 실제 시간을 기다린다.
 	await create_timer(1.0).timeout
@@ -547,6 +687,7 @@ func _test_restart() -> void:
 			and is_equal_approx(_gate.global_position.y, 1.75)
 			and not (_level.get_node("MusicDirector") as MusicDirector).is_layer_active(&"first_voice")
 			and _player.global_position.distance_to(Vector3(0, 0, 14)) < 0.2
+			and is_equal_approx((_player.get_node("Visual/Musician") as CharacterAnimator).slump, 1.0)
 			and absf(environment.background_color.r - 0.43) < 0.01)
 	_emitter.try_emit()
 	_player.global_position = Vector3(-10, 2.05, -1)
@@ -810,6 +951,8 @@ func _test_full_playthrough() -> void:
 	await _walk_to(Vector3(0, 0, -48), func() -> bool: return ending.has_ended)
 	_check("전체: 통로를 지나면 엔딩", ending.has_ended and not _player.input_enabled)
 	await ending.finished
+	_check("전체: 엔딩에서 주인공이 곧게 섬",
+			(_player.get_node("Visual/Musician") as CharacterAnimator).slump < 0.01)
 	_check("전체: 종료 화면과 플레이 시간",
 			(ending.get_node("%EndingScreen") as Control).visible
 			and (ending.get_node("%PlayTime") as Label).text.contains("분")

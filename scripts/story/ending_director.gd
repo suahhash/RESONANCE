@@ -2,6 +2,8 @@ class_name EndingDirector
 extends Node
 ## 마지막 통로를 지나면 색을 되찾은 세계를 돌아보고 데모를 마친다.
 
+## 마지막 통로를 지나 엔딩이 시작된 순간.
+signal started
 ## 종료 화면의 메뉴를 쓸 수 있게 된 순간.
 signal finished
 
@@ -44,6 +46,7 @@ func _on_trigger_entered(body: Node3D) -> void:
 	control_hint.hide()
 	player.input_enabled = false
 	rig.input_enabled = false
+	started.emit()
 	_play()
 
 
