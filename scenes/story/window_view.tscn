@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/city_surface.gdshader" id="surface"]
+[ext_resource type="Script" path="res://scripts/world/city_windows.gd" id="windows"]
+[ext_resource type="Resource" path="res://resources/world/windows_a.res" id="set"]
+[ext_resource type="Material" path="res://resources/world/city_window.tres" id="glass"]
+[ext_resource type="Shader" path="res://shaders/rain_streak.gdshader" id="streak"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/gatehouse_left.res" id="GatehouseLeft"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/gatehouse_middle.res" id="GatehouseMiddle"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/gatehouse_right.res" id="GatehouseRight"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/house_north_west.res" id="HouseNorthWest"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/house_north_east.res" id="HouseNorthEast"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/first_gate_frame.res" id="Frame"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/far_04.res" id="FarA"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/house_canal_d.res" id="FarB"]
+[ext_resource type="ArrayMesh" path="res://assets/models/city/lamp_quay_body.res" id="Lamp"]
+
+[sub_resource type="ShaderMaterial" id="walls"]
+shader = ExtResource("surface")
+shader_parameter/restore_radius = 1000.0
+shader_parameter/restore_edge = 0.0
+shader_parameter/wetness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="street"]
+albedo_color = Color(0.1, 0.11, 0.13, 1)
+roughness = 0.22
+
+[sub_resource type="PlaneMesh" id="ground"]
+material = SubResource("street")
+size = Vector2(90, 50)
+
+[sub_resource type="StandardMaterial3D" id="bulb_glow"]
+albedo_color = Color(1, 0.75, 0.45, 1)
+emission_enabled = true
+emission = Color(1, 0.72, 0.42, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="SphereMesh" id="bulb"]
+material = SubResource("bulb_glow")
+radius = 0.15
+height = 0.34
+
+[sub_resource type="ParticleProcessMaterial" id="rain_process"]
+emission_shape = 3
+emission_box_extents = Vector3(9, 0.5, 5)
+direction = Vector3(0.05, -1, 0)
+spread = 1.5
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 11.0
+initial_velocity_max = 14.0
+particle_flag_align_y = true
+
+[sub_resource type="ShaderMaterial" id="rain_look"]
+shader = ExtResource("streak")
+shader_parameter/strength = 0.3
+shader_parameter/far_fade = 20.0
+
+[sub_resource type="QuadMesh" id="rain_mesh"]
+material = SubResource("rain_look")
+size = Vector2(0.016, 0.5)
+
+[node name="WindowView" type="Node3D"]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("ground")
+
+[node name="GatehouseLeft" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("GatehouseLeft")
+
+[node name="GatehouseMiddle" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("GatehouseMiddle")
+
+[node name="GatehouseRight" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("GatehouseRight")
+
+[node name="HouseNorthWest" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("HouseNorthWest")
+
+[node name="HouseNorthEast" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("HouseNorthEast")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("Frame")
+
+[node name="FarA" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("FarA")
+
+[node name="FarB" type="MeshInstance3D" parent="."]
+material_override = SubResource("walls")
+mesh = ExtResource("FarB")
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -6.5)
+material_override = SubResource("walls")
+mesh = ExtResource("Lamp")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 4.34, -6.5)
+mesh = SubResource("bulb")
+
+[node name="StreetLamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 4.34, -6.5)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 2.2
+light_specular = 0.05
+omni_range = 11.0
+
+[node name="Windows" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+script = ExtResource("windows")
+windows = ExtResource("set")
+glass = ExtResource("glass")
+region = -1
+limit = AABB(-23, 0, -12, 46, 30, 1)
+start_ratio = 0.35
+start_seed = 7
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -2)
+cast_shadow = 0
+amount = 900
+lifetime = 1.0
+preprocess = 1.5
+visibility_aabb = AABB(-12, -16, -8, 24, 18, 16)
+process_material = SubResource("rain_process")
+draw_pass_1 = SubResource("rain_mesh")

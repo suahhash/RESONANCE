@@ -46,6 +46,7 @@
 | 높은 막대 | D5 | `temp_piano_d5_high.ogg` | `HighVoice` > Voice Stream |
 
 - 귀를 기울일 때(Q) 이어지는 부름은 `temp_call_a4_first`, `temp_call_d4_low`, `temp_call_d5_high.ogg`이다. 각 막대의 Call Stream에서 바꾼다. 막대와 같은 음으로, 끝과 처음이 이어지는 모노 파일로 만든다(모노라야 방향이 또렷하다).
+- 도시의 빗소리는 `ambience/temp_rain_city.ogg`(`Rain` > Sound), 물을 밟는 소리는 `footsteps/temp_step_water_1~4.ogg`이다. 구두 소리 위에 겹쳐 난다.
 - 한 음씩 연주하고 잔향까지 담는다. 끝이 잘리지 않도록 마지막 1~2초는 서서히 줄인다.
 - 길이는 9초 이하로 한다. 더 길면 연달아 공명할 때 앞 소리가 잘린다(동시 발음 6개 × 쿨다운 1.5초).
 

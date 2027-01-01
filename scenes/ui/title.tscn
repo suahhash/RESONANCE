@@ -5,58 +5,140 @@
 [ext_resource type="Script" path="res://scripts/ui/menu_list.gd" id="menu"]
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/puzzles/resonance_target.tscn" id="2"]
-[ext_resource type="Shader" path="res://shaders/greybox_grid.gdshader" id="3"]
+[ext_resource type="Shader" path="res://shaders/city_sky.gdshader" id="sky"]
+[ext_resource type="PackedScene" path="res://scenes/world/city.tscn" id="city"]
+[ext_resource type="PackedScene" path="res://scenes/world/rain.tscn" id="rain"]
+[ext_resource type="PackedScene" path="res://assets/models/musician.glb" id="musician"]
+[ext_resource type="Script" path="res://scripts/character/character_animator.gd" id="animator"]
+[ext_resource type="Script" path="res://scripts/world/window_echo.gd" id="echo"]
+[ext_resource type="Script" path="res://scripts/world/water_rings.gd" id="rings"]
+[ext_resource type="Script" path="res://scripts/world/world_quality.gd" id="quality"]
+[ext_resource type="Material" path="res://resources/world/city_gate_a.tres" id="gate_a"]
+[ext_resource type="Material" path="res://resources/world/city_surface_a.tres" id="surface_a"]
+[ext_resource type="Material" path="res://resources/world/city_surface_b.tres" id="surface_b"]
+[ext_resource type="Material" path="res://resources/world/city_water_a.tres" id="water_a"]
+[ext_resource type="Material" path="res://resources/world/city_water_b.tres" id="water_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/temp_silence_air.ogg" id="air"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_a4_first.ogg" id="a"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_d4_low.ogg" id="b"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_d5_high.ogg" id="c"]
 
-[sub_resource type="ShaderMaterial" id="mat"]
-shader = ExtResource("3")
-shader_parameter/base_color = Color(0.2, 0.21, 0.235, 1)
-shader_parameter/line_color = Color(0.17, 0.18, 0.205, 1)
+[sub_resource type="ShaderMaterial" id="sky_material"]
+resource_local_to_scene = true
+shader = ExtResource("sky")
+shader_parameter/dawn = 0.0
+shader_parameter/sunrise = Vector3(0.15, 0, -1)
 
-[sub_resource type="PlaneMesh" id="floor"]
-material = SubResource("mat")
-size = Vector2(120, 120)
+[sub_resource type="Sky" id="sky"]
+resource_local_to_scene = true
+sky_material = SubResource("sky_material")
+process_mode = 2
+radiance_size = 1
 
 [sub_resource type="Environment" id="env"]
-background_mode = 1
-background_color = Color(0.1, 0.115, 0.14, 1)
+resource_local_to_scene = true
+background_mode = 2
+background_color = Color(0.03, 0.038, 0.055, 1)
+sky = SubResource("sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.6, 0.68, 0.78, 1)
-ambient_light_energy = 0.4
-tonemap_mode = 2
+ambient_light_color = Color(0.56, 0.63, 0.80, 1)
+ambient_light_energy = 0.485
+reflected_light_source = 2
+tonemap_mode = 3
+ssr_enabled = true
+ssr_max_steps = 64
+ssr_fade_in = 0.05
+ssr_fade_out = 4.0
+ssr_depth_tolerance = 0.6
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.03
 fog_enabled = true
-fog_light_color = Color(0.1, 0.115, 0.14, 1)
-fog_density = 0.05
+fog_light_color = Color(0.03, 0.038, 0.055, 1)
+fog_density = 0.011
+fog_sky_affect = 0.25
 
-[node name="Title" type="Node3D" node_paths=PackedStringArray("target")]
+[sub_resource type="BoxMesh" id="gate"]
+material = ExtResource("gate_a")
+size = Vector3(3, 3.5, 0.6)
+
+[sub_resource type="Gradient" id="shade_colors"]
+colors = PackedColorArray(0.01, 0.015, 0.025, 0.72, 0.01, 0.015, 0.025, 0)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("shade_colors")
+width = 256
+height = 4
+
+[node name="Title" type="Node3D" node_paths=PackedStringArray("target", "musician", "echo")]
 script = ExtResource("1")
 target = NodePath("Target")
+musician = NodePath("Musician")
+echo = NodePath("WindowEcho")
+materials = Array[ShaderMaterial]([ExtResource("surface_a"), ExtResource("surface_b"), ExtResource("water_a"), ExtResource("water_b"), ExtResource("gate_a")])
 notes = Array[AudioStream]([ExtResource("a"), ExtResource("b"), ExtResource("c")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
+script = ExtResource("quality")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(0.996347, 0.00666518, -0.0851406, 0, 0.99695, 0.0780456, 0.0854011, -0.0777605, 0.993308, -1.2, 1.7, 5.6)
+transform = Transform3D(1.000000, 0.000000, 0.000000, 0.000000, 0.999944, -0.010605, -0.000000, 0.010605, 0.999944, -1.640000, 0.990000, 14.950000)
 current = true
-fov = 50.0
+fov = 42.0
+near = 0.05
 
-[node name="Moon" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.5547, -0.713186, 0.428571, 0, 0.515079, 0.857143, -0.83205, -0.475457, 0.285714, 3, 6, 2)
-light_color = Color(0.75, 0.84, 1, 1)
-light_energy = 0.3
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1611740048]
+transform = Transform3D(-0.987688, -0.078217, 0.135476, 0.000000, 0.866025, 0.500000, -0.156434, 0.493844, -0.855363, 0, 12, 0)
+light_color = Color(0.70, 0.78, 1, 1)
+light_energy = 0.335
+light_specular = 0.01
 shadow_enabled = true
+shadow_blur = 1.6
+directional_shadow_max_distance = 70.0
 
-[node name="Floor" type="MeshInstance3D" parent="."]
-mesh = SubResource("floor")
+[node name="City" parent="." instance=ExtResource("city")]
+
+[node name="Gate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -12)
+mesh = SubResource("gate")
+
+[node name="Rain" parent="." instance=ExtResource("rain")]
+
+[node name="WaterRings" type="Node" parent="."]
+script = ExtResource("rings")
+water = Array[ShaderMaterial]([ExtResource("water_a"), ExtResource("water_b")])
+
+[node name="WindowEcho" type="Node" parent="."]
+script = ExtResource("echo")
 
 [node name="Target" parent="." instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0, 7.8)
 wakes_alone = false
 voice_stream = null
+
+[node name="Musician" type="Node3D" parent="."]
+transform = Transform3D(0.76604, 0, -0.64279, 0, 1, 0, 0.64279, 0, 0.76604, -0.38, 0, 11.6)
+script = ExtResource("animator")
+bow = 0.75
+
+[node name="Model" parent="Musician" instance=ExtResource("musician")]
+
+[node name="KeyLight" type="SpotLight3D" parent="."]
+transform = Transform3D(0.707107, -0.509674, 0.490135, 0.000000, 0.693156, 0.720787, -0.707107, -0.509674, 0.490135, 1.300000, 3.600000, 13.300000)
+light_color = Color(1, 0.78, 0.56, 1)
+light_energy = 5.0
+light_specular = 0.1
+shadow_enabled = true
+spot_range = 7.0
+spot_angle = 34.0
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.5, 12.6)
+light_color = Color(0.5, 0.86, 0.88, 1)
+light_energy = 0.22
+light_specular = 0.0
+omni_range = 3.5
 
 [node name="Notes" type="Node" parent="."]
 
@@ -76,6 +158,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 theme = ExtResource("theme")
+
+[node name="Shade" type="TextureRect" parent="UI/Root"]
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 760.0
+mouse_filter = 2
+texture = SubResource("shade")
+stretch_mode = 0
 
 [node name="Left" type="VBoxContainer" parent="UI/Root"]
 anchors_preset = 4

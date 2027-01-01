@@ -16,6 +16,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/studio/temp_paper.ogg" id="a_paper"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio/temp_wood.ogg" id="a_wood"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="pause"]
+[ext_resource type="PackedScene" path="res://scenes/story/window_view.tscn" id="view"]
 [ext_resource type="AudioStream" path="res://resources/footsteps_wood.tres" id="steps"]
 
 [sub_resource type="StandardMaterial3D" id="m_wall"]
@@ -54,20 +55,10 @@ roughness = 0.95
 albedo_color = Color(0.2, 0.2, 0.22, 1)
 roughness = 0.4
 
-[sub_resource type="StandardMaterial3D" id="m_night"]
-albedo_color = Color(0.05, 0.06, 0.08, 1)
-roughness = 1
-
 [sub_resource type="StandardMaterial3D" id="m_shade"]
 albedo_color = Color(1, 0.78, 0.5, 1)
 emission_enabled = true
 emission = Color(1, 0.78, 0.5, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="StandardMaterial3D" id="m_far"]
-albedo_color = Color(1, 0.72, 0.4, 1)
-emission_enabled = true
-emission = Color(1, 0.72, 0.4, 1)
 emission_energy_multiplier = 1.6
 
 [sub_resource type="StandardMaterial3D" id="m_face"]
@@ -111,18 +102,6 @@ size = Vector3(0.04, 0.14, 8)
 [sub_resource type="QuadMesh" id="g5"]
 material = SubResource("m_rain")
 size = Vector2(2.2, 1.5)
-
-[sub_resource type="BoxMesh" id="g6"]
-material = SubResource("m_night")
-size = Vector3(16, 12, 0.4)
-
-[sub_resource type="BoxMesh" id="g7"]
-material = SubResource("m_trim")
-size = Vector3(0.8, 1.1, 0.05)
-
-[sub_resource type="BoxMesh" id="g8"]
-material = SubResource("m_far")
-size = Vector3(0.8, 1.1, 0.05)
 
 [sub_resource type="CylinderMesh" id="g9"]
 material = SubResource("m_metal")
@@ -320,13 +299,16 @@ mesh = SubResource("g3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.48, 0.07, 0)
 mesh = SubResource("g4")
 
-[node name="Room" type="Node3D" parent="." node_paths=PackedStringArray("rain_window", "second_hand", "lamps", "window_light", "world_environment")]
+[node name="Room" type="Node3D" parent="." node_paths=PackedStringArray("rain_window", "second_hand", "lamps", "window_light", "world_environment", "neighbours", "outside_rain", "street_lamp")]
 script = ExtResource("room")
 rain_window = NodePath("../RainGlass")
 second_hand = NodePath("../WallClock/SecondHand")
 lamps = [NodePath("../Desk/LampLight"), NodePath("../Piano/LampLight")]
 window_light = NodePath("../WindowLight")
 world_environment = NodePath("../WorldEnvironment")
+neighbours = NodePath("../Outside/Windows")
+outside_rain = NodePath("../Outside/Drops")
+street_lamp = NodePath("../Outside/StreetLamp")
 
 [node name="Rain" type="AudioStreamPlayer" parent="Room"]
 process_mode = 3
@@ -345,51 +327,8 @@ bus = &"Ambience"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 1.7, -4.1)
 mesh = SubResource("g5")
 
-[node name="Outside" type="Node3D" parent="."]
-
-[node name="Facade" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2, -13)
-mesh = SubResource("g6")
-
-[node name="DarkWindow0" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 4.2, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow1" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 4.2, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow2" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.2, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow3" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 4.2, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow4" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.1, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow5" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.1, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow6" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.1, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow7" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.1, -12.78)
-mesh = SubResource("g7")
-
-[node name="DarkWindow8" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, -1.1, -12.78)
-mesh = SubResource("g7")
-
-[node name="LastLight" type="MeshInstance3D" parent="Outside"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 2.9, -12.77)
-mesh = SubResource("g8")
+[node name="Outside" parent="." instance=ExtResource("view")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, -5.6, -7.5)
 
 [node name="WindowLight" type="SpotLight3D" parent="."]
 transform = Transform3D(-0.968392, -0.106011, 0.225785, 0, 0.90519, 0.425008, -0.249434, 0.411574, -0.876578, 1.9, 3.2, -6.2)

@@ -36,6 +36,8 @@ func _init() -> void:
 
 
 func _run(scene_path: String, fade_out: float, hold: float, fade_in: float) -> void:
+	# 어두워지는 동안 다음 장면을 미리 읽어 두면 암전이 길어지지 않는다.
+	ResourceLoader.load_threaded_request(scene_path)
 	var tween: Tween = create_tween()
 	tween.tween_property(_cover, "modulate:a", 1.0, fade_out)
 	# 장면이 바뀔 때 울리던 소리가 뚝 끊기지 않도록 미리 서서히 줄인다.
@@ -44,7 +46,9 @@ func _run(scene_path: String, fade_out: float, hold: float, fade_in: float) -> v
 	tween.tween_interval(hold)
 	await tween.finished
 	get_tree().paused = false
-	var error: Error = get_tree().change_scene_to_file(scene_path)
+	var next: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene
+	var error: Error = (get_tree().change_scene_to_packed(next) if next != null
+			else get_tree().change_scene_to_file(scene_path))
 	if error != OK:
 		push_error("ScreenFader: '%s' 장면을 열지 못했습니다: %s" % [scene_path, error_string(error)])
 	else:

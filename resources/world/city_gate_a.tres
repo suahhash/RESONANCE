@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/city_gate.gdshader" id="1_cp01w"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_cp01w")
+shader_parameter/restore_origin = null
+shader_parameter/restore_radius = null
+shader_parameter/restore_edge = null
+shader_parameter/wave_color = null
+shader_parameter/iron = null
+shader_parameter/iron_alive = null
+shader_parameter/glow_color = null
+shader_parameter/glow_energy = null

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/rain.gd" id="rain"]
+[ext_resource type="Shader" path="res://shaders/rain_streak.gdshader" id="streak"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/temp_rain_city.ogg" id="rain_sound"]
+[ext_resource type="Material" path="res://resources/world/city_surface_a.tres" id="surface_a"]
+[ext_resource type="Material" path="res://resources/world/city_surface_b.tres" id="surface_b"]
+[ext_resource type="Material" path="res://resources/world/city_water_a.tres" id="water_a"]
+[ext_resource type="Material" path="res://resources/world/city_water_b.tres" id="water_b"]
+
+[sub_resource type="ParticleProcessMaterial" id="rain_process"]
+emission_shape = 3
+emission_box_extents = Vector3(13, 1, 13)
+direction = Vector3(0.05, -1, 0)
+spread = 1.5
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 11.0
+initial_velocity_max = 14.0
+particle_flag_align_y = true
+collision_mode = 2
+
+[sub_resource type="ShaderMaterial" id="rain_look"]
+shader = ExtResource("streak")
+
+[sub_resource type="QuadMesh" id="rain_mesh"]
+material = SubResource("rain_look")
+size = Vector2(0.014, 0.5)
+
+[node name="Rain" type="Node3D"]
+script = ExtResource("rain")
+water = Array[ShaderMaterial]([ExtResource("water_a"), ExtResource("water_b")])
+surfaces = Array[ShaderMaterial]([ExtResource("surface_a"), ExtResource("surface_b")])
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+physics_interpolation_mode = 2
+top_level = true
+cast_shadow = 0
+amount = 2600
+lifetime = 0.75
+preprocess = 1.0
+visibility_aabb = AABB(-18, -14, -18, 36, 20, 36)
+process_material = SubResource("rain_process")
+draw_pass_1 = SubResource("rain_mesh")
+
+[node name="Shelter" type="GPUParticlesCollisionHeightField3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -14)
+size = Vector3(52, 24, 84)
+resolution = 2
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("rain_sound")
+bus = &"Ambience"

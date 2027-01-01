@@ -15,6 +15,8 @@ const TOGGLES: Array[Array] = [
 	["invert_y", "마우스 상하 반전"],
 	["dash_view", "시야가 넓어지고 좁아지는 효과"],
 	["fullscreen", "전체 화면"],
+	["water_reflection", "물에 비친 모습 (끄면 가벼워짐)"],
+	["show_fps", "초당 화면 수 표시"],
 ]
 
 var _controls: Dictionary[String, Control] = {}

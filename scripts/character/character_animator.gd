@@ -34,6 +34,9 @@ const SAMPLES: int = 96
 var attention: float = 0.0
 var attention_point: Vector3
 
+## 고개를 더 숙인 정도. 1이면 발치를 보고, 음수면 고개를 든다. 걸을 때는 0으로 둔다.
+@export_range(-1.0, 1.0, 0.05) var bow: float = 0.0
+
 @export_group("Gait")
 ## 이 속도(m/s)까지는 걷고, 그 뒤로 뛰는 동작이 섞인다.
 @export var walk_until: float = 2.3
@@ -221,10 +224,12 @@ func _pose(delta: float) -> void:
 	# 머리는 몸이 흔들려도 앞을 본다. 걸음마다 고개가 아주 조금 끄덕인다.
 	var nod: float = sin((_phase - 0.05) * 2.0 * TAU) * walk
 	_rotate("neck", Quaternion(Vector3.UP, _look * 0.4 - deg_to_rad(lerpf(2.5, 4.0, run)) * twist * walk)
-			* Quaternion(Vector3.RIGHT, deg_to_rad(11.0 * slump - lean * 0.5 + nod * 0.8 - 3.0 * _inhale - 4.0 * attention * slump)))
+			* Quaternion(Vector3.RIGHT, deg_to_rad(11.0 * slump - lean * 0.5 + nod * 0.8 - 3.0 * _inhale - 4.0 * attention * slump
+			+ 9.0 * bow)))
 	_rotate("head", Quaternion(Vector3.UP, _look * 0.6 - deg_to_rad(1.5) * twist * walk)
 			* Quaternion(Vector3.BACK, deg_to_rad(8.0 * idle + 1.0 * sway) - _turn_lean * 0.5)
-			* Quaternion(Vector3.RIGHT, deg_to_rad(4.5 * slump - lean * 0.45 - breath * 0.4 + nod * 0.6 - 4.0 * _inhale - 5.0 * attention * slump)))
+			* Quaternion(Vector3.RIGHT, deg_to_rad(4.5 * slump - lean * 0.45 - breath * 0.4 + nod * 0.6 - 4.0 * _inhale - 5.0 * attention * slump
+			+ 10.0 * bow)))
 
 
 ## 엉덩이 높이를 그대로 뒀을 때 발바닥의 가장 낮은 곳(뒤꿈치, 앞꿈치, 발끝)의 높이.

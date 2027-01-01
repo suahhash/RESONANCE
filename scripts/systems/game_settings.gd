@@ -16,6 +16,8 @@ const DEFAULTS: Dictionary[String, Variant] = {
 	"invert_y": false,
 	"dash_view": true,
 	"fullscreen": false,
+	"water_reflection": true,
+	"show_fps": false,
 }
 const LIMITS: Dictionary[String, Vector2] = {
 	"volume_master": Vector2(0.0, 1.0),

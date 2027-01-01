@@ -19,6 +19,8 @@ var _target: ResonanceTarget
 var _puzzle: PuzzleController
 var _restorer: WorldRestorer
 var _gate: Node3D
+var _blackout: float = 0.0
+var _blackout_done: bool = false
 
 
 func _initialize() -> void:
@@ -66,6 +68,8 @@ func _run() -> void:
 	await _test_posture()
 	await _test_listening()
 	await _test_listening_second_area()
+	await _test_window_echo()
+	await _test_city_restoration()
 	await _test_hint()
 	await _test_restart()
 	await _test_resonance_tail()
@@ -249,7 +253,7 @@ func _test_fall_recovery() -> void:
 	var spawn: Vector3 = _player.global_position
 	var count: Array[int] = [0]
 	_player.respawned.connect(func() -> void: count[0] += 1)
-	_player.global_position = Vector3(30, 1, 0)
+	_player.global_position = Vector3(60, 1, 0)
 	await _frames(150)
 	_check("추락 시 시작 지점 복귀 1회",
 			count[0] == 1 and _player.global_position.distance_to(spawn) < 0.2)
@@ -470,7 +474,7 @@ func _test_regions_are_separate() -> void:
 
 func _test_checkpoint() -> void:
 	await _reset(Vector3(0, 0.05, -15))
-	_player.global_position = Vector3(30, 1, -30)
+	_player.global_position = Vector3(60, 1, -30)
 	await _frames(150)
 	_check("통로를 지난 뒤 떨어지면 통로 앞으로 복귀",
 			_player.global_position.distance_to(Vector3(0, 0, -15)) < 0.3)
@@ -510,7 +514,7 @@ func _test_music_layers() -> void:
 			and ids.all(func(id: StringName) -> bool:
 				return is_equal_approx(music.get_layer_level(id), 1.0)))
 	_check("음악 재생기는 늘어나지 않음",
-			_level.find_children("*", "AudioStreamPlayer", true, false).size() == 4)
+			_level.get_node("MusicDirector").find_children("*", "AudioStreamPlayer", true, false).size() == 2)
 
 
 func _test_progress_without_music() -> void:
@@ -653,6 +657,89 @@ func _duck_of(bus_name: StringName) -> float:
 	return 0.0
 
 
+func _test_window_echo() -> void:
+	await _reset(Vector3(0, 0.05, 11))
+	var blocks: Array[Node] = get_nodes_in_group(CityWindows.GROUP)
+	_check("창문: 처음에는 모두 꺼져 있음", _count_lit(blocks, 0.001) == 0)
+	var total: int = 0
+	for round: int in 4:
+		_emitter.try_emit()
+		await _frames(1)
+		var blinking: int = 0
+		for block: Node in blocks:
+			blinking += (block as CityWindows).get_blink_count()
+		total += blinking
+		if round == 0:
+			_check("창문: 공명하면 7개쯤 답함 (%d개)" % blinking, blinking >= 6 and blinking <= 8)
+			var steepest: float = 0.0
+			var brightest: float = 0.0
+			var before: Dictionary[int, float] = {}
+			for i: int in 60:
+				await _frames(1)
+				for index: int in (blocks[0] as CityWindows).get_count():
+					var level: float = (blocks[0] as CityWindows).get_level(index)
+					steepest = maxf(steepest, absf(level - before.get(index, 0.0)))
+					brightest = maxf(brightest, level)
+					before[index] = level
+			_check("창문: 1초 안에 밝아지고, 번쩍이지 않고 서서히 변함 (한 프레임에 %.3f)" % steepest,
+					brightest > 0.25 and steepest < 0.05)
+		await _frames(360)
+	_check("창문: 다시 꺼짐", _count_lit(blocks, 0.001) == 0)
+	_check("창문: 누를 때마다 답함 (4번에 %d개)" % total, total >= 24 and total <= 32)
+	_check("창문: 퍼즐과는 상관없음", _puzzle.state == PuzzleController.State.UNSOLVED)
+
+
+func _test_city_restoration() -> void:
+	await _reset(Vector3(-10, 2.05, -1))
+	var near: CityWindows = _level.get_node("City/Windows") as CityWindows
+	var far: CityWindows = _level.get_node("City/WindowsSecond") as CityWindows
+	var rain: Rain = _level.get_node("Rain") as Rain
+	var lamp: CityLamp = _level.get_node("City/LampSquare") as CityLamp
+	var guide: CityLamp = _level.get_node("City/LampQuay") as CityLamp
+	var clock: TowerClock = _level.get_node("City/Clock") as TowerClock
+	var birds: Awakening = _level.get_node("City/Birds") as Awakening
+	_check("도시: 처음에는 비가 오고 가로등 하나만 켜져 있음",
+			rain.intensity == 1.0 and lamp.energy == 0.0 and guide.energy > 0.0)
+	_emitter.try_emit()
+	await _frames(900)
+	var ratio: float = float(_count_lit([near], 0.2)) / near.get_count()
+	_check("도시: 첫 복원 뒤 그 구역 창문 일부에 불이 켜짐 (%d%%)" % roundi(ratio * 100.0),
+			ratio > 0.3 and ratio < 0.5)
+	_check("도시: 다음 구역은 아직 어둡고 시계도 멈춰 있음",
+			_count_lit([far], 0.2) == 0 and not clock.is_running)
+	_check("도시: 비가 잦아들고 가로등과 새가 돌아옴", is_equal_approx(rain.intensity, rain.stages[1])
+			and lamp.energy > 1.0 and birds.is_awake and birds.visible)
+	var second: PuzzleController = _level.get_node("Puzzle2") as PuzzleController
+	second.puzzle_solved.emit(second.puzzle_id)
+	await _frames(700)
+	var sky: ShaderMaterial = (_level.get_node("WorldEnvironment") as WorldEnvironment) \
+			.environment.sky.sky_material as ShaderMaterial
+	_check("도시: 둘째 복원 뒤 비가 그치고 여명이 오고 시계가 감", rain.intensity == 0.0
+			and is_equal_approx(float(sky.get_shader_parameter(&"dawn")), 1.0) and clock.is_running
+			and _count_lit([far], 0.2) > 0)
+	# 물 위에서는 찰박이고, 단상 위에서는 구두 소리만 난다.
+	var splash: Footsteps = _player.get_node("Splashes") as Footsteps
+	await _frames(60)
+	await _move([&"move_back"], 30)
+	var dry: bool = not splash.playing
+	_player.global_position = Vector3(0, 0.05, 8)
+	await _frames(10)
+	await _move([&"move_forward"], 40)
+	_check("도시: 물 위에서만 찰박임", dry and splash.playing)
+	GameSettings.set_value(self, "water_reflection", false)
+	_check("도시: 물 반사를 끌 수 있음",
+			not (_level.get_node("WorldEnvironment") as WorldEnvironment).environment.ssr_enabled)
+	GameSettings.set_value(self, "water_reflection", true)
+
+
+func _count_lit(blocks: Array, above: float) -> int:
+	var lit: int = 0
+	for block: CityWindows in blocks:
+		for i: int in block.get_count():
+			lit += 1 if block.get_level(i) > above else 0
+	return lit
+
+
 func _test_hint() -> void:
 	await _reset()
 	var hint: ControlHint = _level.get_node("UI/ControlHint") as ControlHint
@@ -688,7 +775,7 @@ func _test_restart() -> void:
 			and not (_level.get_node("MusicDirector") as MusicDirector).is_layer_active(&"first_voice")
 			and _player.global_position.distance_to(Vector3(0, 0, 14)) < 0.2
 			and is_equal_approx((_player.get_node("Visual/Musician") as CharacterAnimator).slump, 1.0)
-			and absf(environment.background_color.r - 0.43) < 0.01)
+			and absf(environment.background_color.r - 0.03) < 0.002)
 	_emitter.try_emit()
 	_player.global_position = Vector3(-10, 2.05, -1)
 	await _frames(100)
@@ -731,6 +818,7 @@ func _test_opening() -> void:
 	var rig: CameraRig = studio.get_node("CameraRig") as CameraRig
 	var start: Vector3 = player.global_position
 	_check("오프닝: 생활음이 들림", not room.is_silent())
+	var lit_before: int = (studio.get_node("Outside/Windows") as CityWindows).get_lit_count()
 	Input.action_press(&"move_forward")
 	await _frames(40)
 	Input.action_release(&"move_forward")
@@ -763,8 +851,10 @@ func _test_opening() -> void:
 				opening.has_control() and spot.times_examined == 1)
 	_check("오프닝: 살펴본 뒤 조작권과 모습이 돌아옴",
 			opening.has_control() and (player.get_node("Visual") as Node3D).visible)
-	_check("오프닝: 창밖 불빛이 계속 켜져 있음",
-			(studio.get_node("Outside/LastLight") as Node3D).visible)
+	var neighbours: CityWindows = studio.get_node("Outside/Windows") as CityWindows
+	_check("오프닝: 건너편 집 창문 일부가 켜져 있고, 살펴보는 동안 그대로임 (%d개)" % lit_before,
+			lit_before > 20 and lit_before < neighbours.get_count() * 0.5
+			and neighbours.get_lit_count() == lit_before)
 	# 카메라가 다가가는 도중에 눌러도 돌아온다.
 	await _press(&"interact")
 	await _press(&"interact")
@@ -785,8 +875,15 @@ func _test_opening() -> void:
 	opening.silence_fell.connect(func() -> void: silences[0] += 1)
 	await _press(&"interact")
 	await opening.silence_fell
-	_check("오프닝: 한 음에 비와 시계가 멎음", room.is_silent() and not room.is_time_flowing)
+	_check("오프닝: 한 음에 비와 시계가 멎음", room.is_silent() and not room.is_time_flowing
+			and (studio.get_node("Outside/Drops") as GPUParticles3D).speed_scale == 0.0)
+	_check("오프닝: 그 순간 창문들은 아직 켜져 있음", neighbours.get_lit_count() == lit_before)
+	await create_timer(opening.silence_time + 0.5).timeout
+	_check("오프닝: 장면이 바뀌기 전에 창문이 모두 꺼짐", neighbours.get_lit_count() == 0)
+	_watch_blackout()
 	await scene_changed
+	await _until(func() -> bool: return _blackout_done, 20.0)
+	_check("오프닝: 침묵의 공간까지 암전 3초 이하 (%.1f초)" % _blackout, _blackout <= 3.05)
 	_check("오프닝: 침묵의 공간으로 이동", current_scene.scene_file_path == LEVEL_SCENE and silences[0] == 1)
 	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
 	_check("오프닝: 화면이 밝아지고 가림막이 사라짐", not ScreenFader.is_travelling(self))
@@ -917,15 +1014,29 @@ func _test_full_playthrough() -> void:
 	for note: Node in title.get_node("Notes").get_children():
 		ringing += 1 if (note as AudioStreamPlayer).playing else 0
 	_check("전체: 메뉴를 옮겨도 앞 음이 끊기지 않고 겹침", ringing == 2)
+	var blinking: int = 0
+	for block: Node in get_nodes_in_group(CityWindows.GROUP):
+		blinking += (block as CityWindows).get_blink_count()
+	_check("전체: 메뉴를 옮기면 창문들이 답함 (%d개)" % blinking, blinking >= 8)
+	var musician: CharacterAnimator = title.get_node("Musician") as CharacterAnimator
+	var skeleton: Skeleton3D = musician.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var bone: int = skeleton.find_bone("head")
+	var bowed: float = rad_to_deg(asin(skeleton.get_bone_global_pose(bone).basis.z.y))
 	await _press_key(KEY_ENTER)
-	await create_timer(1.8).timeout
+	await create_timer(1.9).timeout
+	var raised: float = rad_to_deg(asin(skeleton.get_bone_global_pose(bone).basis.z.y))
+	_check("전체: 시작하면 숙였던 고개를 듦 (%.0f도에서 %.0f도로)" % [bowed, raised],
+			bowed < -25.0 and raised > -5.0)
+	await create_timer(0.8).timeout
 	_check("전체: 화면이 바뀔 때 소리도 서서히 줄어듦",
 			AudioServer.get_bus_volume_db(0) < -6.0 and _is_scene(MAIN_SCENE))
+	_watch_blackout()
 	await _until(_is_scene.bind(STUDIO_SCENE), 30.0)
 	_check("전체: 시작하면 작업실", _is_scene(STUDIO_SCENE))
 	await _frames(3)
 	_check("전체: 새 장면은 원래 음량으로 시작", absf(AudioServer.get_bus_volume_db(0)) < 0.1)
-	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
+	await _until(func() -> bool: return _blackout_done, 20.0)
+	_check("전체: 타이틀에서 작업실까지 암전 3초 이하 (%.1f초)" % _blackout, _blackout <= 3.05)
 	Input.action_press(&"skip")
 	await _until(_is_scene.bind(LEVEL_SCENE), 30.0)
 	Input.action_release(&"skip")
@@ -956,6 +1067,7 @@ func _test_full_playthrough() -> void:
 	_check("전체: 종료 화면과 플레이 시간",
 			(ending.get_node("%EndingScreen") as Control).visible
 			and (ending.get_node("%PlayTime") as Label).text.contains("분")
+			and (ending.get_node("%EndingScreen/Center/Box/Thanks") as Label).text == "by Suah Baek"
 			and (ending.get_node("%ToTitle") as Button).has_focus())
 	_check("전체: 종료 화면에서는 일시정지가 열리지 않음",
 			not (_level.get_node("PauseMenu") as PauseMenu).pause())
@@ -966,6 +1078,27 @@ func _test_full_playthrough() -> void:
 
 
 # --- 도우미 ---
+
+## 화면이 완전히 어두워진 순간부터 다 밝아질 때까지의 시간을 잰다.
+func _watch_blackout() -> void:
+	_blackout = 0.0
+	_blackout_done = false
+	var was_dark: bool = false
+	while true:
+		await process_frame
+		var light: float = 1.0
+		var fader: Node = get_first_node_in_group(ScreenFader.GROUP)
+		if fader != null:
+			light *= 1.0 - (fader.get_child(0) as ColorRect).modulate.a
+		if _is_scene(STUDIO_SCENE):
+			light *= 1.0 - (current_scene.get_node("OpeningDirector") as OpeningDirector).cover.modulate.a
+		was_dark = was_dark or light < 0.01
+		if was_dark:
+			_blackout += root.get_process_delta_time()
+			if light > 0.99:
+				break
+	_blackout_done = true
+
 
 func _is_scene(path: String) -> bool:
 	return current_scene != null and current_scene.scene_file_path == path

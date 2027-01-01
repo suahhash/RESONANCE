@@ -66,7 +66,16 @@
 | 두 번째 퍼즐의 난이도 | `Link` > Tolerance (클수록 쉽고 고리도 커진다) |
 | 음악이 커지는 시간, 레이어별 음량 | `MusicDirector` > Fade Time, Layers |
 | 침묵의 바람 소리 크기 | `MusicDirector` > Ambience Volume Db |
+| 타이틀: 고개 숙인 정도, 고개를 드는 시간, 어두워지기까지의 시간 | `title.tscn`의 `Musician` > Bow, `Title` > Raise Time, Fade Delay |
+| 작업실로 들어갈 때의 암전 | `studio.tscn`의 `OpeningDirector` > Black Time, Reveal Time |
+| 작업실 창밖에 켜진 창문의 비율과 자리 | `scenes/story/window_view.tscn`의 `Windows` > Start Ratio, Start Seed |
 | 오프닝의 길이와 속도 | `studio.tscn`의 `OpeningDirector` > Timing |
+| E를 누를 때 답하는 창문의 수, 밝기, 켜지고 꺼지는 시간 | `WindowEcho` > Count, Peak, Rise Time, Fall Time |
+| 비의 세기(처음, 첫 복원 뒤, 둘째 뒤), 빗소리 크기 | `Rain` > Stages, Full Volume Db |
+| 한밤중의 밝기 | `WorldEnvironment` > Environment > Ambient Light > Energy |
+| 새벽과 여명의 색 | `WorldRestorer`, `WorldRestorer2` > Restoration |
+| 복원된 뒤 불이 켜지는 창문의 비율 | `city.tscn`의 `Windows` > Lit Ratio |
+| 건물과 소품의 위치 | `scenes/world/city.tscn`. 부딪히는 상자는 `Solid` 아래에 같은 이름으로 있으니 함께 옮긴다 |
 | 막대의 소리, 빛 색 | `FirstVoice` > Voice Stream, Glow Color |
 | 색이 번지는 속도, 복원 후 하늘과 햇빛 | `WorldRestorer` |
 
@@ -87,6 +96,8 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 
 | 증상 | 확인할 것 |
 |---|---|
+| 화면이 버벅인다 | 설정에서 **초당 화면 수 표시**를 켜서 확인하고, **물에 비친 모습**을 끈다 |
+| 도시가 통째로 안 보인다 | **프로젝트 > 현재 프로젝트 새로고침**을 한다. 그래도 안 되면 에디터를 닫았다 연다 |
 | 게임 화면은 보이는데 마우스와 키보드가 모두 안 먹는다 | 게임 탭 왼쪽 첫 번째 **일시 중단** 버튼이 파랗게 켜져 있으면 눌러서 끈다. 그래도 안 되면 ■로 정지하고 ▶로 다시 실행한 뒤 게임 화면을 클릭한다 |
 | E, R, Q가 안 먹거나 지형이 분홍색/검은색이다 | 메뉴의 **프로젝트 > 현재 프로젝트 새로고침**으로 설정을 다시 읽는다 |
 | R을 눌러도 재시작되지 않는다 | 씬 목록의 `LevelController` 노드에 스크립트 아이콘이 있는지 본다. 없으면 `scripts/systems/level_controller.gd`를 끌어다 놓는다 |

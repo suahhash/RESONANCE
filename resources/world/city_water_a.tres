@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/city_water.gdshader" id="1_nff0s"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nff0s")
+shader_parameter/restore_origin = null
+shader_parameter/restore_radius = null
+shader_parameter/restore_edge = null
+shader_parameter/wave_color = null
+shader_parameter/night_water = null
+shader_parameter/dawn_water = null
+shader_parameter/rain = null
+shader_parameter/clock = null
+shader_parameter/steps = null

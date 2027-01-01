@@ -27,7 +27,9 @@ signal silence_fell
 
 @export_group("Timing")
 ## 검은 화면에서 소리만 들리는 시간(초).
-@export var black_time: float = 2.5
+@export var black_time: float = 1.2
+## 그 뒤 화면이 밝아지는 시간(초).
+@export var reveal_time: float = 1.4
 @export var intro_time: float = 7.0
 ## 악구가 끝난 뒤 여운까지의 시간(초).
 @export var phrase_time: float = 8.0
@@ -104,7 +106,7 @@ func find_spot() -> Interactable:
 func _play_intro() -> void:
 	camera.cut_to(intro_start)
 	await _wait(black_time)
-	create_tween().tween_property(cover, "modulate:a", 0.0, 3.0)
+	create_tween().tween_property(cover, "modulate:a", 0.0, reveal_time)
 	await camera.move_to(intro_end, intro_time)
 	await camera.give_back(1.8)
 	create_tween().tween_property(skip_hint, "modulate:a", 0.0, 1.0)
@@ -154,7 +156,7 @@ func _fall_silent() -> void:
 	silence_fell.emit()
 	_dim_after_pause()
 	await camera.move_to(silence_shot, silence_time)
-	_leave(2.0, 1.5)
+	_leave(2.0, 0.6)
 
 
 func _dim_after_pause() -> void:
@@ -170,7 +172,7 @@ func _leave(fade_out: float, hold: float) -> void:
 		return
 	_leaving = true
 	_set_control(false)
-	ScreenFader.travel(get_tree(), next_scene, fade_out, hold, 3.5)
+	ScreenFader.travel(get_tree(), next_scene, fade_out, hold, 2.2)
 
 
 func _update_skip(delta: float) -> void:
