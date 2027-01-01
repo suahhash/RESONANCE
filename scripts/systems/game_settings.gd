@@ -43,6 +43,10 @@ const BUSES: Dictionary[String, StringName] = {
 ## 저장 위치. 자동 테스트는 실제 설정을 건드리지 않도록 다른 경로를 쓴다.
 static var file_path: String = "user://settings.cfg"
 
+## 창 모드를 바꾸려고 한 횟수. 자동 테스트에서 쓴다.
+static var window_requests: int = 0
+
+static var _started: bool = false
 static var _values: Dictionary[String, Variant] = {}
 
 
@@ -54,6 +58,8 @@ static func get_value(key: String) -> Variant:
 static func set_value(tree: SceneTree, key: String, value: Variant) -> void:
 	_ensure_loaded()
 	_values[key] = _cleaned(key, value)
+	if key == "fullscreen":
+		_apply_window_mode()
 	apply(tree)
 
 
@@ -67,7 +73,11 @@ static func apply(tree: SceneTree) -> void:
 		var volume: float = _values[key]
 		AudioServer.set_bus_mute(bus, volume <= 0.001)
 		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.001)))
-	_apply_window_mode()
+	# 게임을 켰을 때 한 번, 저장해 둔 전체 화면으로 시작한다.
+	if not _started:
+		_started = true
+		if _values["fullscreen"]:
+			_apply_window_mode()
 	apply_resolution(tree)
 	tree.call_group(GROUP, &"apply_settings")
 
@@ -85,6 +95,7 @@ static func save() -> bool:
 
 static func reset(tree: SceneTree) -> void:
 	_values.assign(DEFAULTS)
+	_apply_window_mode()
 	apply(tree)
 
 
@@ -126,13 +137,30 @@ static func get_render_scale(window_lines: float) -> float:
 	return clampf(RENDER_LINES / maxf(window_lines, 1.0), 0.4, 1.0)
 
 
+## 창 모드를 바꿀 수 없는 곳: 화면이 없을 때와 에디터의 게임 탭 안.
+static func _has_own_window() -> bool:
+	return DisplayServer.get_name() != "headless" and not Engine.is_embedded_in_editor()
+
+
+static func _is_fullscreen() -> bool:
+	return DisplayServer.window_get_mode() in [
+			DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
+
+## 설정에서 켜거나 끌 때와 게임을 켰을 때만 부른다. 장면이 바뀔 때마다 부르면
+## 창의 단추로 전체 화면을 켠 사람의 화면이 풀린다.
 static func _apply_window_mode() -> void:
-	# 에디터의 게임 탭 안에서 실행할 때는 창 모드를 바꿀 수 없다.
-	if DisplayServer.get_name() == "headless" or Engine.is_embedded_in_editor():
+	window_requests += 1
+	if not _has_own_window():
 		return
 	var wanted: bool = _values["fullscreen"]
-	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
-	var is_full: bool = mode == DisplayServer.WINDOW_MODE_FULLSCREEN
-	if wanted != is_full:
+	if wanted != _is_fullscreen():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if wanted
 				else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## 창의 단추로 바꾼 전체 화면을 설정에 옮겨 적는다. 설정 화면을 열 때 부른다.
+static func read_window_mode() -> void:
+	_ensure_loaded()
+	if _has_own_window():
+		_values["fullscreen"] = _is_fullscreen()

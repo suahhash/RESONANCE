@@ -32,6 +32,7 @@ func _run() -> void:
 	GameSettings.file_path = "user://test_settings.cfg"
 	GameSettings.reset(self)
 	_check("메인 씬 설정", ProjectSettings.get_setting("application/run/main_scene") == MAIN_SCENE)
+	_check("앱 아이콘", load(ProjectSettings.get_setting("application/config/icon")) is Texture2D)
 	for action: StringName in MOVE_ACTIONS + OTHER_ACTIONS:
 		_check("입력 정의: %s" % action,
 				InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty())
@@ -1162,6 +1163,7 @@ func _test_full_playthrough() -> void:
 	var skeleton: Skeleton3D = musician.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var bone: int = skeleton.find_bone("head")
 	var bowed: float = rad_to_deg(asin(skeleton.get_bone_global_pose(bone).basis.z.y))
+	var window_requests: int = GameSettings.window_requests
 	await _press_key(KEY_ENTER)
 	await create_timer(1.9).timeout
 	var raised: float = rad_to_deg(asin(skeleton.get_bone_global_pose(bone).basis.z.y))
@@ -1183,6 +1185,8 @@ func _test_full_playthrough() -> void:
 	await _until(func() -> bool: return not ScreenFader.is_travelling(self))
 	_bind(current_scene as Node3D)
 	_check("전체: 침묵의 공간 도착", _is_scene(LEVEL_SCENE))
+	_check("전체: 장면이 바뀌어도 전체 화면을 건드리지 않음",
+			GameSettings.window_requests == window_requests)
 
 	await _walk_to(Vector3(-10, 0, 8))
 	await _walk_to(Vector3(-10, 2, -1.5))

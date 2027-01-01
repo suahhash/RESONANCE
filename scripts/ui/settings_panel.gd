@@ -41,6 +41,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	GameSettings.read_window_mode()
 	_show_values()
 	show()
 	(_controls["volume_master"] as Control).grab_focus()

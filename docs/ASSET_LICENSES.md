@@ -16,6 +16,7 @@
 | `docs/character/reference_sheet.png` | 캐릭터 디자인 시트 | 디렉터가 ChatGPT로 생성 (2027-01-01) | AI 생성 이미지 | 사용 가능(OpenAI 안내상 결과물은 만든 사람의 것). 판매처가 AI 사용 표시를 요구하면 표시한다 |
 | `assets/models/musician.glb` | 주인공 모델 | 위 시트를 보고 `tools/make_character.py`로 제작 (2027-01-01) | 디자인은 위 시트 | 사용 가능. 위와 같은 표시 조건 |
 | 지형, 막대, 작업실 가구 | 도형 | Godot 기본 도형과 직접 작성한 셰이더 | 없음 | 임시 |
+| `assets/icon/*` | 앱 아이콘 | `tools/make_icon.py`가 그림. 원본은 `docs/icon/*.svg` (2027-01-02) | 없음 | 사용 중 |
 | `assets/textures/*.png` | 붓 자국과 얼룩 무늬 | `tools/make_paint_texture.py`가 수식으로 그림 (2027-01-02) | 없음 | 사용 중 |
 | `assets/fonts/LeagueGothic.ttf` | 영문 제목 글꼴 | 외부 글꼴. google/fonts에서 원본 그대로 받음 (2027-01-02) | SIL OFL 1.1, The League Gothic Project Authors | 사용 가능. 라이선스 파일 동봉 |
 | `assets/fonts/GowunBatang-Bold.ttf` | 한글 글꼴 | 외부 글꼴. google/fonts에서 원본 그대로 받음 (2027-01-02) | SIL OFL 1.1, The Gowun Batang Project Authors | 사용 가능. 라이선스 파일 동봉 |

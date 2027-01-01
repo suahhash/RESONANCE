@@ -14,6 +14,9 @@ config/name="RESONANCE"
 config/version="0.1.0"
 run/main_scene="res://scenes/ui/title.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://assets/icon/icon.png"
+config/macos_native_icon="res://assets/icon/icon.icns"
+config/windows_native_icon="res://assets/icon/icon.ico"
 
 [debug]
 
