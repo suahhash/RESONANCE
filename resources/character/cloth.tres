@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/musician_surface.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/rough = 0.94
+shader_parameter/brush = 0.3
+shader_parameter/brush_size = 0.05
+shader_parameter/weave = 0.75
+shader_parameter/thread = 0.0022
+shader_parameter/fleck = 0.55
+shader_parameter/fuzz = 0.22

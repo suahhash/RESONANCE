@@ -1,5 +1,10 @@
 [gd_scene format=3 uid="uid://di30hkbbixxax"]
 
+[ext_resource type="Script" path="res://scripts/film/film_look.gd" id="film"]
+[ext_resource type="Resource" path="res://resources/film/02_silence.tres" id="02_silence"]
+[ext_resource type="Resource" path="res://resources/film/03_discovery.tres" id="03_discovery"]
+[ext_resource type="Resource" path="res://resources/film/04_harmony.tres" id="04_harmony"]
+[ext_resource type="Resource" path="res://resources/film/05_resonance.tres" id="05_resonance"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/camera_rig.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/world/city.tscn" id="city"]
@@ -393,6 +398,15 @@ ending = NodePath("../EndingDirector")
 [node name="CameraRig" parent="." unique_id=977921482 node_paths=PackedStringArray("target") instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 14)
 target = NodePath("../Player")
+
+[node name="FilmLook" type="CanvasLayer" parent="." node_paths=PackedStringArray("world_environment", "restorers", "ending")]
+script = ExtResource("film")
+profile = ExtResource("02_silence")
+world_environment = NodePath("../WorldEnvironment")
+restorers = [NodePath("../WorldRestorer"), NodePath("../WorldRestorer2")]
+restored = [ExtResource("03_discovery"), ExtResource("04_harmony")]
+ending = NodePath("../EndingDirector")
+at_ending = ExtResource("05_resonance")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1151730723]
 

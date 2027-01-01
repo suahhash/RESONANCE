@@ -1,5 +1,16 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/story/studio_props.tscn" id="props"]
+[ext_resource type="Material" path="res://resources/studio/wall.tres" id="wall"]
+[ext_resource type="Material" path="res://resources/studio/floorboards.tres" id="floorboards"]
+[ext_resource type="Material" path="res://resources/studio/trim.tres" id="trim"]
+[ext_resource type="Material" path="res://resources/studio/walnut.tres" id="walnut"]
+[ext_resource type="Material" path="res://resources/studio/piano_matte.tres" id="piano_matte"]
+[ext_resource type="Material" path="res://resources/studio/old_paper.tres" id="old_paper"]
+[ext_resource type="Material" path="res://resources/studio/ceiling.tres" id="ceiling"]
+[ext_resource type="Script" path="res://scripts/film/film_look.gd" id="film"]
+[ext_resource type="Resource" path="res://resources/film/01_isolation.tres" id="01_isolation"]
+[ext_resource type="Resource" path="res://resources/film/02_silence.tres" id="02_silence"]
 [ext_resource type="Script" path="res://scripts/story/opening_director.gd" id="director"]
 [ext_resource type="Script" path="res://scripts/story/studio_room.gd" id="room"]
 [ext_resource type="Script" path="res://scripts/story/studio_piano.gd" id="piano"]
@@ -19,26 +30,6 @@
 [ext_resource type="PackedScene" path="res://scenes/story/window_view.tscn" id="view"]
 [ext_resource type="AudioStream" path="res://resources/footsteps_wood.tres" id="steps"]
 
-[sub_resource type="StandardMaterial3D" id="m_wall"]
-albedo_color = Color(0.25, 0.28, 0.33, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="m_floor"]
-albedo_color = Color(0.15, 0.145, 0.15, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="m_trim"]
-albedo_color = Color(0.12, 0.13, 0.16, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="m_wood"]
-albedo_color = Color(0.24, 0.17, 0.13, 1)
-roughness = 0.55
-
-[sub_resource type="StandardMaterial3D" id="m_piano"]
-albedo_color = Color(0.085, 0.08, 0.085, 1)
-roughness = 0.25
-
 [sub_resource type="StandardMaterial3D" id="m_ivory"]
 albedo_color = Color(0.8, 0.79, 0.75, 1)
 roughness = 0.4
@@ -46,10 +37,6 @@ roughness = 0.4
 [sub_resource type="StandardMaterial3D" id="m_ebony"]
 albedo_color = Color(0.03, 0.03, 0.035, 1)
 roughness = 0.35
-
-[sub_resource type="StandardMaterial3D" id="m_paper"]
-albedo_color = Color(0.72, 0.72, 0.7, 1)
-roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="m_metal"]
 albedo_color = Color(0.2, 0.2, 0.22, 1)
@@ -76,27 +63,30 @@ background_mode = 1
 background_color = Color(0.05, 0.065, 0.09, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.5, 0.6, 0.75, 1)
-ambient_light_energy = 0.5
+ambient_light_energy = 0.43
+ssao_enabled = true
+ssao_radius = 0.6
+ssao_intensity = 1.8
 tonemap_mode = 2
 
 [sub_resource type="BoxMesh" id="g0"]
-material = SubResource("m_trim")
+material = ExtResource("trim")
 size = Vector3(1, 2.1, 0.06)
 
 [sub_resource type="BoxMesh" id="g1"]
-material = SubResource("m_trim")
+material = ExtResource("trim")
 size = Vector3(2.4, 0.06, 0.3)
 
 [sub_resource type="BoxMesh" id="g2"]
-material = SubResource("m_trim")
+material = ExtResource("trim")
 size = Vector3(0.06, 1.5, 0.08)
 
 [sub_resource type="BoxMesh" id="g3"]
-material = SubResource("m_trim")
+material = ExtResource("trim")
 size = Vector3(2.2, 0.06, 0.08)
 
 [sub_resource type="BoxMesh" id="g4"]
-material = SubResource("m_trim")
+material = ExtResource("trim")
 size = Vector3(0.04, 0.14, 8)
 
 [sub_resource type="QuadMesh" id="g5"]
@@ -128,19 +118,19 @@ material = SubResource("m_ebony")
 size = Vector3(0.007, 0.19, 0.005)
 
 [sub_resource type="BoxMesh" id="g14"]
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 size = Vector3(1.56, 0.04, 0.5)
 
 [sub_resource type="BoxMesh" id="g15"]
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 size = Vector3(0.07, 0.16, 0.34)
 
 [sub_resource type="BoxMesh" id="g16"]
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 size = Vector3(0.07, 0.6, 0.07)
 
 [sub_resource type="BoxMesh" id="g17"]
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 size = Vector3(0.7, 0.28, 0.02)
 
 [sub_resource type="BoxMesh" id="g18"]
@@ -152,23 +142,23 @@ material = SubResource("m_ebony")
 size = Vector3(0.0263214, 0.024, 0.115)
 
 [sub_resource type="BoxMesh" id="g20"]
-material = SubResource("m_paper")
+material = ExtResource("old_paper")
 size = Vector3(0.24, 0.32, 0.004)
 
 [sub_resource type="BoxMesh" id="g21"]
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 size = Vector3(0.05, 0.44, 0.05)
 
 [sub_resource type="BoxMesh" id="g22"]
-material = SubResource("m_wood")
+material = ExtResource("walnut")
 size = Vector3(0.42, 0.5, 0.04)
 
 [sub_resource type="BoxMesh" id="g23"]
-material = SubResource("m_wood")
+material = ExtResource("walnut")
 size = Vector3(0.04, 0.45, 0.04)
 
 [sub_resource type="BoxMesh" id="g24"]
-material = SubResource("m_wood")
+material = ExtResource("walnut")
 size = Vector3(0.05, 0.73, 0.05)
 
 [sub_resource type="CylinderMesh" id="g25"]
@@ -190,7 +180,7 @@ bottom_radius = 0.15
 height = 0.17
 
 [sub_resource type="BoxMesh" id="g28"]
-material = SubResource("m_paper")
+material = ExtResource("old_paper")
 size = Vector3(0.24, 0.003, 0.33)
 
 [sub_resource type="BoxMesh" id="g29"]
@@ -202,7 +192,7 @@ material = SubResource("m_ebony")
 size = Vector3(0.009, 0.0012, 0.006)
 
 [sub_resource type="SphereMesh" id="g31"]
-material = SubResource("m_paper")
+material = ExtResource("old_paper")
 radius = 0.055
 height = 0.1
 radial_segments = 6
@@ -229,55 +219,55 @@ environment = SubResource("env")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 use_collision = true
 size = Vector3(7.4, 0.2, 8.4)
-material = SubResource("m_floor")
+material = ExtResource("floorboards")
 
 [node name="Ceiling" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 use_collision = true
 size = Vector3(7.4, 0.2, 8.4)
-material = SubResource("m_trim")
+material = ExtResource("ceiling")
 
 [node name="WallWest" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.5, 0)
 use_collision = true
 size = Vector3(0.2, 3, 8.4)
-material = SubResource("m_wall")
+material = ExtResource("wall")
 
 [node name="WallEast" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.5, 0)
 use_collision = true
 size = Vector3(0.2, 3, 8.4)
-material = SubResource("m_wall")
+material = ExtResource("wall")
 
 [node name="WallSouth" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4.1)
 use_collision = true
 size = Vector3(7.4, 3, 0.2)
-material = SubResource("m_wall")
+material = ExtResource("wall")
 
 [node name="WallNorthA" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.5, -4.1)
 use_collision = true
 size = Vector3(4.2, 3, 0.2)
-material = SubResource("m_wall")
+material = ExtResource("wall")
 
 [node name="WallNorthB" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.5, -4.1)
 use_collision = true
 size = Vector3(1, 3, 0.2)
-material = SubResource("m_wall")
+material = ExtResource("wall")
 
 [node name="WallNorthC" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.475, -4.1)
 use_collision = true
 size = Vector3(2.2, 0.95, 0.2)
-material = SubResource("m_wall")
+material = ExtResource("wall")
 
 [node name="WallNorthD" type="CSGBox3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.725, -4.1)
 use_collision = true
 size = Vector3(2.2, 0.55, 0.2)
-material = SubResource("m_wall")
+material = ExtResource("wall")
 
 [node name="Door" type="MeshInstance3D" parent="Shell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.05, 3.98)
@@ -303,7 +293,7 @@ mesh = SubResource("g4")
 script = ExtResource("room")
 rain_window = NodePath("../RainGlass")
 second_hand = NodePath("../WallClock/SecondHand")
-lamps = [NodePath("../Desk/LampLight"), NodePath("../Piano/LampLight")]
+lamps = [NodePath("../Desk/LampLight"), NodePath("../Piano/LampLight"), NodePath("../Props/DialLight")]
 window_light = NodePath("../WindowLight")
 world_environment = NodePath("../WorldEnvironment")
 neighbours = NodePath("../Outside/Windows")
@@ -337,6 +327,8 @@ light_energy = 5.0
 shadow_enabled = true
 spot_range = 14.0
 spot_angle = 38.0
+
+[node name="Props" parent="." instance=ExtResource("props")]
 
 [node name="WallClock" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 2.25, -3.97)
@@ -372,13 +364,13 @@ script = ExtResource("piano")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, -0.28)
 use_collision = true
 size = Vector3(1.5, 1.25, 0.42)
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 
 [node name="KeyBed" type="CSGBox3D" parent="Piano"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0.08)
 use_collision = true
 size = Vector3(1.5, 0.1, 0.34)
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 
 [node name="Lid" type="MeshInstance3D" parent="Piano"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, -0.27)
@@ -617,8 +609,8 @@ mesh = SubResource("piano_lamp_shade")
 
 [node name="LampLight" type="OmniLight3D" parent="Piano"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.42, 0.22)
-light_color = Color(1, 0.76, 0.5, 1)
-light_energy = 0.7
+light_color = Color(1, 0.73, 0.45, 1)
+light_energy = 1.0
 omni_range = 2.6
 
 [node name="BlankScore" type="MeshInstance3D" parent="Piano"]
@@ -636,7 +628,7 @@ transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -2.25, 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 use_collision = true
 size = Vector3(0.75, 0.07, 0.34)
-material = SubResource("m_piano")
+material = ExtResource("piano_matte")
 
 [node name="Leg0" type="MeshInstance3D" parent="Bench"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0.22, -0.13)
@@ -661,7 +653,7 @@ transform = Transform3D(0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, 0.469472, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 use_collision = true
 size = Vector3(0.44, 0.05, 0.44)
-material = SubResource("m_wood")
+material = ExtResource("walnut")
 
 [node name="Back" type="MeshInstance3D" parent="EmptyChair"]
 transform = Transform3D(1, 0, 0, 0, 0.990268, -0.139173, 0, 0.139173, 0.990268, 0, 0.76, 0.2)
@@ -690,7 +682,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.05, 0, 0.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 use_collision = true
 size = Vector3(0.8, 0.05, 1.7)
-material = SubResource("m_wood")
+material = ExtResource("walnut")
 
 [node name="Leg0" type="MeshInstance3D" parent="Desk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.365, -0.78)
@@ -722,8 +714,8 @@ mesh = SubResource("g27")
 
 [node name="LampLight" type="OmniLight3D" parent="Desk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 1.3, -0.5)
-light_color = Color(1, 0.74, 0.46, 1)
-light_energy = 1.5
+light_color = Color(1, 0.72, 0.43, 1)
+light_energy = 1.7
 shadow_enabled = true
 omni_range = 4.5
 
@@ -1491,6 +1483,13 @@ script = ExtResource("cam")
 fov = 60.0
 near = 0.05
 rig = NodePath("../CameraRig")
+
+[node name="FilmLook" type="CanvasLayer" parent="." node_paths=PackedStringArray("world_environment", "opening")]
+script = ExtResource("film")
+profile = ExtResource("01_isolation")
+world_environment = NodePath("../WorldEnvironment")
+opening = NodePath("../OpeningDirector")
+at_silence = ExtResource("02_silence")
 
 [node name="UI" type="CanvasLayer" parent="."]
 

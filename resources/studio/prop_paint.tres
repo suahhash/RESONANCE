@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/vintage_surface.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/color = Color(0.5, 0.5, 0.5, 1)
+shader_parameter/deep_color = Color(0.3, 0.3, 0.3, 1)
+shader_parameter/use_model_color = true
+shader_parameter/rough = 0.75
+shader_parameter/brush = 0.4
+shader_parameter/brush_size = 0.035
+shader_parameter/wear = 0.12
+shader_parameter/worn_color = Color(0.3, 0.28, 0.25, 1)
+shader_parameter/stain = 0.3

@@ -70,6 +70,7 @@ func _run() -> void:
 	await _test_listening_second_area()
 	await _test_window_echo()
 	await _test_city_restoration()
+	await _test_film_look()
 	await _test_hint()
 	await _test_restart()
 	await _test_resonance_tail()
@@ -210,17 +211,17 @@ func _test_character() -> void:
 	# 사라지는 동안 반투명해지면 옷 속이 비쳐 몸이 분리되어 보인다.
 	_player.set_faded(true, 0.4)
 	await _frames(12)
-	var skin: BaseMaterial3D = (musician.find_children("*", "MeshInstance3D", true, false)[0]
-			as MeshInstance3D).get_surface_override_material(0) as BaseMaterial3D
-	_check("주인공: 사라질 때 속이 비치지 않음",
-			skin.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_HASH and skin.albedo_color.a < 0.9)
+	var skin: ShaderMaterial = (musician.find_children("*", "MeshInstance3D", true, false)[0]
+			as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
+	var solidity: float = skin.get_shader_parameter(&"solidity")
+	_check("주인공: 흩어지듯 사라짐 (%.2f)" % solidity, solidity > 0.0 and solidity < 0.9)
 	await _frames(30)
 	_check("주인공: 다 사라지면 보이지 않음", not (_player.get_node("Visual") as Node3D).visible)
 	_player.set_faded(false, 0.2)
 	await _frames(20)
 	_check("주인공: 온전히 되돌아옴", (_player.get_node("Visual") as Node3D).visible
-			and skin.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
-			and is_equal_approx(skin.albedo_color.a, 1.0))
+			and is_equal_approx(skin.get_shader_parameter(&"solidity"), 1.0))
+	_check("주인공: 정장에 직물 질감", float(skin.get_shader_parameter(&"weave")) > 0.0)
 
 
 ## 두 발의 뒤꿈치, 앞꿈치, 발끝 가운데 가장 낮은 높이.
@@ -738,6 +739,63 @@ func _count_lit(blocks: Array, above: float) -> int:
 		for i: int in block.get_count():
 			lit += 1 if block.get_level(i) > above else 0
 	return lit
+
+
+func _test_film_look() -> void:
+	await _reset(Vector3(0, 0.05, 11))
+	var film: FilmLook = _level.get_node("FilmLook") as FilmLook
+	var sheet: ColorRect = film.get_child(0) as ColorRect
+	var material: ShaderMaterial = sheet.material as ShaderMaterial
+	var glow: Environment = (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	_check("필름: 화면 바로 위, 글자와 메뉴 아래", film.layer < 0 and sheet.visible)
+	# 효과마다 따로 끌 수 있다.
+	var parameters: Dictionary[String, StringName] = {"film_grain": &"grain",
+			"print_grain": &"print_grain", "halation": &"halation", "color": &"tint_amount"}
+	var separate: bool = true
+	for key: String in parameters:
+		film.set(key, 0.0)
+		await _frames(2)
+		for other: String in parameters:
+			var value: float = material.get_shader_parameter(parameters[other])
+			separate = separate and (value == 0.0) == (other == key)
+		film.set(key, 1.0)
+	film.soft_bloom = 0.0
+	await _frames(2)
+	separate = separate and not glow.glow_enabled
+	film.soft_bloom = 1.0
+	_check("필름: 입자, 인쇄, 할레이션, 색, 번짐을 따로 끌 수 있음", separate)
+	GameSettings.set_value(self, "film_strength", 0.5)
+	await _frames(2)
+	_check("필름: 설정에서 세기를 줄일 수 있음", is_equal_approx(
+			float(material.get_shader_parameter(&"grain")), film.current.film_grain * 0.5))
+	GameSettings.set_value(self, "film_look", false)
+	await _frames(2)
+	_check("필름: 설정에서 모두 끌 수 있음", not sheet.visible and not glow.glow_enabled)
+	GameSettings.set_value(self, "film_look", true)
+	GameSettings.set_value(self, "film_strength", 1.0)
+	# 복원될수록 입자가 걷히고 색이 살아난다. 한 번에 바뀌지 않고 이어서 변한다.
+	var grains: Array[float] = [film.current.film_grain]
+	var colors: Array[float] = [film.current.saturation]
+	var steepest: float = 0.0
+	for id: String in ["Puzzle", "Puzzle2"]:
+		var puzzle: PuzzleController = _level.get_node(id) as PuzzleController
+		var last: float = film.current.film_grain
+		puzzle.puzzle_solved.emit(puzzle.puzzle_id)
+		for i: int in 600:
+			await process_frame
+			steepest = maxf(steepest, absf(film.current.film_grain - last))
+			last = film.current.film_grain
+		grains.append(film.current.film_grain)
+		colors.append(film.current.saturation)
+	film.go_to(film.at_ending, 0.5)
+	await _frames(60)
+	grains.append(film.current.film_grain)
+	colors.append(film.current.saturation)
+	_check("필름: 복원될수록 입자가 걷힘 %s" % [grains],
+			grains[0] > grains[1] and grains[1] > grains[2] and grains[2] > grains[3])
+	_check("필름: 복원될수록 색이 살아남 %s" % [colors],
+			colors[0] < colors[1] and colors[1] < colors[2] and colors[2] < colors[3])
+	_check("필름: 서서히 바뀜", steepest < 0.01)
 
 
 func _test_hint() -> void:

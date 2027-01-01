@@ -18,6 +18,8 @@ const DEFAULTS: Dictionary[String, Variant] = {
 	"fullscreen": false,
 	"water_reflection": true,
 	"show_fps": false,
+	"film_look": true,
+	"film_strength": 1.0,
 }
 const LIMITS: Dictionary[String, Vector2] = {
 	"volume_master": Vector2(0.0, 1.0),
@@ -25,6 +27,7 @@ const LIMITS: Dictionary[String, Vector2] = {
 	"volume_ambience": Vector2(0.0, 1.0),
 	"volume_sfx": Vector2(0.0, 1.0),
 	"mouse_sensitivity": Vector2(0.2, 3.0),
+	"film_strength": Vector2(0.0, 1.0),
 }
 const BUSES: Dictionary[String, StringName] = {
 	"volume_master": &"Master",

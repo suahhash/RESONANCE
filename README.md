@@ -5,6 +5,7 @@
 - 엔진: Godot 4.8 stable (일반 버전, GDScript)
 - 플레이 테스트 방법: `docs/PLAYTEST.md`
 - 음악 규격과 교체 방법: `docs/AUDIO_DESIGN.md`
+- 아트 디렉션과 필름 효과 조절: `docs/ART_DIRECTION.md`
 - 기획서: `docs/GDD.md` / 작업 현황: `docs/TASKS.md` / 결정 기록: `docs/DECISIONS.md`
 
 ## 실행
@@ -68,6 +69,7 @@
 | 침묵의 바람 소리 크기 | `MusicDirector` > Ambience Volume Db |
 | 타이틀: 고개 숙인 정도, 고개를 드는 시간, 어두워지기까지의 시간 | `title.tscn`의 `Musician` > Bow, `Title` > Raise Time, Fade Delay |
 | 작업실로 들어갈 때의 암전 | `studio.tscn`의 `OpeningDirector` > Black Time, Reveal Time |
+| 필름 입자, 번짐, 할레이션, 색의 세기 | 각 장면의 `FilmLook` > Strength. 챕터별 값은 `resources/film` |
 | 작업실 창밖에 켜진 창문의 비율과 자리 | `scenes/story/window_view.tscn`의 `Windows` > Start Ratio, Start Seed |
 | 오프닝의 길이와 속도 | `studio.tscn`의 `OpeningDirector` > Timing |
 | E를 누를 때 답하는 창문의 수, 밝기, 켜지고 꺼지는 시간 | `WindowEcho` > Count, Peak, Rise Time, Fall Time |
@@ -96,7 +98,7 @@ GODOT=/Applications/Godot.app/Contents/MacOS/Godot
 
 | 증상 | 확인할 것 |
 |---|---|
-| 화면이 버벅인다 | 설정에서 **초당 화면 수 표시**를 켜서 확인하고, **물에 비친 모습**을 끈다 |
+| 화면이 버벅인다 | 설정에서 **초당 화면 수 표시**를 켜서 확인하고, **물에 비친 모습**과 **필름 효과**를 끈다 |
 | 도시가 통째로 안 보인다 | **프로젝트 > 현재 프로젝트 새로고침**을 한다. 그래도 안 되면 에디터를 닫았다 연다 |
 | 게임 화면은 보이는데 마우스와 키보드가 모두 안 먹는다 | 게임 탭 왼쪽 첫 번째 **일시 중단** 버튼이 파랗게 켜져 있으면 눌러서 끈다. 그래도 안 되면 ■로 정지하고 ▶로 다시 실행한 뒤 게임 화면을 클릭한다 |
 | E, R, Q가 안 먹거나 지형이 분홍색/검은색이다 | 메뉴의 **프로젝트 > 현재 프로젝트 새로고침**으로 설정을 다시 읽는다 |

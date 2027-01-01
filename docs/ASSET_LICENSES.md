@@ -9,6 +9,7 @@
 | `assets/audio/voices/temp_call_*.ogg` | 귀 기울일 때 막대가 부르는 임시 소리 | `tools/make_temp_calls.py`가 수식으로 합성 (2027-01-01) | 없음 | 임시 |
 | `assets/audio/ambience/temp_rain_city.ogg`, `footsteps/temp_step_water_*.ogg` | 임시 빗소리, 물 밟는 소리 | `tools/make_temp_city_audio.py`가 수식으로 합성 (2027-01-01) | 없음 | 임시 |
 | `assets/models/city/*.res` | 건물과 소품 | `tools/build_city.gd`가 코드로 만듦. 외부 모델 없음 (2027-01-01) | 없음 | 사용 중 |
+| `assets/models/studio/*.res` | 작업실 소품과 액자, 음반의 그림 | `tools/build_studio_props.gd`가 코드로 만듦. 실제 제품과 음반 표지를 본뜨지 않음 (2027-01-02) | 없음 | 사용 중 |
 | `assets/audio/footsteps/temp_step_*.ogg` | 임시 구두 소리(나무, 돌) | `tools/make_temp_footsteps.py`가 수식으로 합성 (2027-01-01) | 없음 | 임시 |
 | 문의 소리 | 임시 효과음 | `scripts/systems/tone_synth.gd`가 실행 중에 합성 | 없음 | 임시 |
 | `docs/character/reference_sheet.png` | 캐릭터 디자인 시트 | 디렉터가 ChatGPT로 생성 (2027-01-01) | AI 생성 이미지 | 사용 가능(OpenAI 안내상 결과물은 만든 사람의 것). 판매처가 AI 사용 표시를 요구하면 표시한다 |

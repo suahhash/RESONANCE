@@ -689,6 +689,9 @@ def write():
         primitives.append({"attributes": {
             "POSITION": accessor(v.astype("<f4"), "VEC3", 5126, 34962, True), "NORMAL": accessor(n.astype("<f4"), "VEC3", 5126, 34962),
             "COLOR_0": accessor(np.c_[c, np.ones(len(c))].astype("<f4"), "VEC4", 5126, 34962),
+            "TEXCOORD_0": accessor(v[:, :2].astype("<f4"), "VEC2", 5126, 34962),
+            # 가만히 서 있을 때의 자리와 옆을 보는 정도. 직물 무늬가 몸에 붙어 움직이게 한다.
+            "TEXCOORD_1": accessor(np.c_[v[:, 2], n[:, 0] ** 2 / np.maximum(n[:, 0] ** 2 + n[:, 2] ** 2, 1e-9)].astype("<f4"), "VEC2", 5126, 34962),
             "JOINTS_0": accessor(top.astype("<u2"), "VEC4", 5123, 34962), "WEIGHTS_0": accessor(weight.astype("<f4"), "VEC4", 5126, 34962)},
             "indices": accessor(f.astype("<u4").reshape(-1), "SCALAR", 5125, 34963), "material": len(materials) - 1})
         count += len(f)

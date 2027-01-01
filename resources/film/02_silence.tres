@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FilmProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/film/film_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+film_grain = 0.66
+print_grain = 0.52
+soft_bloom = 0.4
+halation = 0.35
+saturation = 0.74
+contrast = 1.04
+black_lift = 0.008
+shadow_tint = Color(0.4, 0.48, 0.58, 1)
+light_tint = Color(0.52, 0.51, 0.47, 1)
+tint_amount = 0.3

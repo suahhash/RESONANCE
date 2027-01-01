@@ -41,7 +41,7 @@ var input_enabled: bool = true
 var _spawn_transform: Transform3D
 var _last_tap_action: StringName = &""
 var _since_last_tap: float = INF
-var _skins: Array[BaseMaterial3D] = []
+var _skins: Array[ShaderMaterial] = []
 var _solidity: float = 1.0
 var _fade_tween: Tween
 
@@ -107,8 +107,6 @@ func set_faded(faded: bool, seconds: float) -> void:
 	if _fade_tween != null:
 		_fade_tween.kill()
 	_visual.show()
-	for skin: BaseMaterial3D in _skins:
-		skin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
 	_fade_tween = create_tween()
 	_fade_tween.tween_method(_set_solidity, _solidity, 0.0 if faded else 1.0, seconds)
 	_fade_tween.tween_callback(_finish_fade.bind(faded))
@@ -116,14 +114,12 @@ func set_faded(faded: bool, seconds: float) -> void:
 
 func _finish_fade(faded: bool) -> void:
 	_visual.visible = not faded
-	for skin: BaseMaterial3D in _skins:
-		skin.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 
 
 func _set_solidity(value: float) -> void:
 	_solidity = value
-	for skin: BaseMaterial3D in _skins:
-		skin.albedo_color.a = value
+	for skin: ShaderMaterial in _skins:
+		skin.set_shader_parameter(&"solidity", value)
 
 
 ## 이 캐릭터만 사라지도록 재질을 따로 복사해 둔다.
@@ -131,7 +127,10 @@ func _prepare_skins() -> void:
 	for node: Node in _visual.find_children("*", "MeshInstance3D", true, false):
 		var mesh: MeshInstance3D = node as MeshInstance3D
 		for i: int in mesh.mesh.get_surface_count():
-			var skin: BaseMaterial3D = mesh.mesh.surface_get_material(i).duplicate() as BaseMaterial3D
+			var original: ShaderMaterial = mesh.mesh.surface_get_material(i) as ShaderMaterial
+			if original == null:
+				continue
+			var skin: ShaderMaterial = original.duplicate() as ShaderMaterial
 			mesh.set_surface_override_material(i, skin)
 			_skins.append(skin)
 

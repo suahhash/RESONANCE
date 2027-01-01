@@ -1,15 +1,19 @@
 @tool
 extends EditorScenePostImport
 ## musician.glb를 가져올 때 실행된다.
-## 꼭짓점 색이 sRGB 값이라는 것을 표시해 어떤 렌더러에서도 같은 색으로 보이게 한다.
+## 옷, 살갗, 머리카락, 구두를 resources/character의 재질로 바꿔, 질감을 인스펙터에서 조절할 수 있게 한다.
+
+const FOLDER: String = "res://resources/character/"
 
 
 func _post_import(scene: Node) -> Object:
 	for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = (node as MeshInstance3D).mesh
 		for i: int in mesh.get_surface_count():
-			var material: BaseMaterial3D = mesh.surface_get_material(i) as BaseMaterial3D
-			if material != null:
-				material.vertex_color_use_as_albedo = true
-				material.vertex_color_is_srgb = true
+			var original: Material = mesh.surface_get_material(i)
+			var path: String = FOLDER + original.resource_name + ".tres"
+			if ResourceLoader.exists(path):
+				mesh.surface_set_material(i, load(path))
+			else:
+				push_warning("character_import: %s 재질이 없어 모델의 기본 재질을 씁니다." % path)
 	return scene

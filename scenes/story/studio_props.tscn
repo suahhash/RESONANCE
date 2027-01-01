@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/record_cabinet.res" id="1_4pan8"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/records.res" id="2_mydm8"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/turntable.res" id="3_bwyc7"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/radio.res" id="4_dwsev"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/radio_face.res" id="5_4wy5i"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/leaning_record.res" id="6_mhb44"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/frame_0.res" id="7_via3g"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/print_0.res" id="8_uqp4t"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/frame_1.res" id="9_rdxee"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/print_1.res" id="10_gmqbw"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/frame_2.res" id="11_03d04"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/print_2.res" id="12_bt550"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/rug.res" id="13_0s4ki"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/curtain_left.res" id="14_gvrmc"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/curtain_right.res" id="15_5vau3"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/radiator.res" id="16_c7h7e"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/bookcase.res" id="17_rt2gh"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/books.res" id="18_gkrvg"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/side_table.res" id="19_4tcg6"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/coffee_and_books.res" id="20_5vyp2"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/coat_stand.res" id="21_wip20"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/coat_and_hat.res" id="22_p0yg7"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/metronome.res" id="23_ralkc"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/metronome_arm.res" id="24_bcq4x"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/ink_and_pencils.res" id="25_vvu6m"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/mouldings.res" id="26_6s7dp"]
+[ext_resource type="ArrayMesh" path="res://assets/models/studio/ceiling_lamp.res" id="27_ulupy"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s8j42"]
+size = Vector3(1.5, 0.8, 0.46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8t0jy"]
+size = Vector3(1.45, 0.7, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nmh7w"]
+size = Vector3(1.5, 1.95, 0.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e4suv"]
+size = Vector3(0.5, 0.55, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4n46x"]
+size = Vector3(0.4, 1.8, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6a6k3"]
+albedo_color = Color(0.9, 0.6, 0.3, 1)
+emission_enabled = true
+emission = Color(1, 0.62, 0.28, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_f47jj"]
+size = Vector3(0.15, 0.06, 0.008)
+
+[node name="StudioProps" type="Node3D" unique_id=757314047]
+
+[node name="Solid" type="StaticBody3D" parent="." unique_id=1269337315]
+
+[node name="RecordCabinet" type="CollisionShape3D" parent="Solid" unique_id=1041613689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0.4, -3.72)
+shape = SubResource("BoxShape3D_s8j42")
+
+[node name="Radiator" type="CollisionShape3D" parent="Solid" unique_id=1749111138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.57, 0.35, -3.83)
+shape = SubResource("BoxShape3D_8t0jy")
+
+[node name="Bookcase" type="CollisionShape3D" parent="Solid" unique_id=2085151153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0.97, 3.78)
+shape = SubResource("BoxShape3D_nmh7w")
+
+[node name="SideTable" type="CollisionShape3D" parent="Solid" unique_id=749335136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.27, 2.15)
+shape = SubResource("BoxShape3D_e4suv")
+
+[node name="CoatStand" type="CollisionShape3D" parent="Solid" unique_id=940413548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.9, 3.72)
+shape = SubResource("BoxShape3D_4n46x")
+
+[node name="RecordCabinet" type="MeshInstance3D" parent="." unique_id=2095511592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0, -3.72)
+mesh = ExtResource("1_4pan8")
+
+[node name="Records" type="MeshInstance3D" parent="." unique_id=26862607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0, -3.72)
+mesh = ExtResource("2_mydm8")
+
+[node name="Turntable" type="MeshInstance3D" parent="." unique_id=2028954327]
+transform = Transform3D(0.99875027, 0, 0.04997917, 0, 1, 0, -0.04997917, 0, 0.99875027, -2.81, 0, -3.71)
+mesh = ExtResource("3_bwyc7")
+
+[node name="Radio" type="MeshInstance3D" parent="." unique_id=992910452]
+transform = Transform3D(0.99280864, 0, -0.119712204, 0, 1, 0, 0.119712204, 0, 0.99280864, -2.05, 0, -3.75)
+mesh = ExtResource("4_dwsev")
+
+[node name="RadioFace" type="MeshInstance3D" parent="." unique_id=144745773]
+transform = Transform3D(0.99280864, 0, -0.119712204, 0, 1, 0, 0.119712204, 0, 0.99280864, -2.05, 0, -3.75)
+mesh = ExtResource("5_4wy5i")
+
+[node name="Dial" type="MeshInstance3D" parent="." unique_id=1867333853]
+transform = Transform3D(0.99280864, 0, -0.119712204, 0, 1, 0, 0.119712204, 0, 0.99280864, -1.9250001, 0.935, -3.632)
+material_override = SubResource("StandardMaterial3D_6a6k3")
+mesh = SubResource("BoxMesh_f47jj")
+
+[node name="DialLight" type="OmniLight3D" parent="." unique_id=1374910676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0.95, -3.47)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 0.22
+light_specular = 0.2
+omni_range = 1.1
+
+[node name="LeaningRecord" type="MeshInstance3D" parent="." unique_id=1630188948]
+transform = Transform3D(0.9950042, -0.019833839, 0.0978434, 0, 0.9800666, 0.19866933, -0.09983342, -0.19767681, 0.9751704, -2.43, 0.915, -3.66)
+mesh = ExtResource("6_mhb44")
+
+[node name="Frame0" type="MeshInstance3D" parent="." unique_id=1473051703]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.485, 2.02, -0.42)
+mesh = ExtResource("7_via3g")
+
+[node name="Print0" type="MeshInstance3D" parent="." unique_id=1405233450]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.485, 2.02, -0.42)
+mesh = ExtResource("8_uqp4t")
+
+[node name="Frame1" type="MeshInstance3D" parent="." unique_id=973777798]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.485, 2.08, -1.08)
+mesh = ExtResource("9_rdxee")
+
+[node name="Print1" type="MeshInstance3D" parent="." unique_id=1298695955]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.485, 2.08, -1.08)
+mesh = ExtResource("10_gmqbw")
+
+[node name="Frame2" type="MeshInstance3D" parent="." unique_id=1378468164]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.485, 1.98, -1.68)
+mesh = ExtResource("11_03d04")
+
+[node name="Print2" type="MeshInstance3D" parent="." unique_id=423139904]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.485, 1.98, -1.68)
+mesh = ExtResource("12_bt550")
+
+[node name="Rug" type="MeshInstance3D" parent="." unique_id=2040037714]
+transform = Transform3D(0.99820054, 0, 0.059964005, 0, 1, 0, -0.059964005, 0, 0.99820054, 0.25, 0, 0.55)
+mesh = ExtResource("13_0s4ki")
+
+[node name="CurtainLeft" type="MeshInstance3D" parent="." unique_id=1432756123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.12, -3.84)
+mesh = ExtResource("14_gvrmc")
+
+[node name="CurtainRight" type="MeshInstance3D" parent="." unique_id=1000637364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.12, -3.84)
+mesh = ExtResource("15_5vau3")
+
+[node name="Radiator" type="MeshInstance3D" parent="." unique_id=998408809]
+mesh = ExtResource("16_c7h7e")
+
+[node name="Bookcase" type="MeshInstance3D" parent="." unique_id=731928634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, 3.78)
+mesh = ExtResource("17_rt2gh")
+
+[node name="Books" type="MeshInstance3D" parent="." unique_id=1477808784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, 3.78)
+mesh = ExtResource("18_gkrvg")
+
+[node name="SideTable" type="MeshInstance3D" parent="." unique_id=143811266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.15)
+mesh = ExtResource("19_4tcg6")
+
+[node name="CoffeeAndBooks" type="MeshInstance3D" parent="." unique_id=1127438411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2.15)
+mesh = ExtResource("20_5vyp2")
+
+[node name="CoatStand" type="MeshInstance3D" parent="." unique_id=466467058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, 3.72)
+mesh = ExtResource("21_wip20")
+
+[node name="CoatAndHat" type="MeshInstance3D" parent="." unique_id=763907527]
+transform = Transform3D(-0.8568887, 0, 0.51550144, 0, 1, 0, -0.51550144, 0, -0.8568887, 0.75, 0, 3.72)
+mesh = ExtResource("22_p0yg7")
+
+[node name="Metronome" type="MeshInstance3D" parent="." unique_id=459538702]
+transform = Transform3D(0.21900666, 0, -0.9757234, 0, 1, 0, 0.9757234, 0, 0.21900666, 3.28, 0.776, 0.78)
+mesh = ExtResource("23_ralkc")
+
+[node name="MetronomeArm" type="MeshInstance3D" parent="." unique_id=1815883860]
+transform = Transform3D(0.21900666, 0, -0.9757234, 0, 1, 0, 0.9757234, 0, 0.21900666, 3.28, 0.776, 0.78)
+mesh = ExtResource("24_bcq4x")
+
+[node name="InkAndPencils" type="MeshInstance3D" parent="." unique_id=1038150902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.37, 0.776, 0.06)
+mesh = ExtResource("25_vvu6m")
+
+[node name="Mouldings" type="MeshInstance3D" parent="." unique_id=252045472]
+mesh = ExtResource("26_6s7dp")
+
+[node name="CeilingLamp" type="MeshInstance3D" parent="." unique_id=1441885862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 0.2)
+mesh = ExtResource("27_ulupy")
