@@ -2,7 +2,8 @@
 
 | 에셋 | 종류 | 만든 방법 | 외부 재료 | 공개용 여부 |
 |---|---|---|---|---|
-| `assets/audio/music/temp_*.ogg` | 임시 음악 | `tools/make_temp_music.py`가 수식으로 합성 (2027-01-01) | 없음 | 임시. 정식 곡으로 교체 예정 |
+| `assets/audio/music/01~04_*.ogg`, `title_piano.ogg`, `assets/audio/studio/piano_phrase.ogg` | 정식 음악 | 디렉터가 Logic Pro로 작곡. `tools/prepare_music.py`로 길이와 이음매만 손봄 (2027-01-02) | Logic Pro 기본 악기만 씀(디렉터 확인) | 사용 중 |
+| `assets/audio/music/temp_*.ogg` | 임시 음악 | `tools/make_temp_music.py`가 수식으로 합성 (2027-01-01) | 없음 | 더 쓰지 않음. 지워도 됨 |
 | `assets/audio/ambience/temp_silence_air.ogg` | 임시 환경음 | 위와 같음 | 없음 | 임시 |
 | `assets/audio/studio/temp_*.ogg` | 임시 빗소리, 시계, 피아노, 종이, 나무 소리 | `tools/make_temp_studio_audio.py`가 수식으로 합성 (2027-01-01) | 없음. 선율도 새로 만든 것 | 임시 |
 | `assets/audio/voices/temp_piano_*.ogg` | 막대와 공명의 임시 피아노 소리 | `tools/make_temp_voices.py`가 수식으로 합성 (2027-01-01) | 없음 | 임시 |

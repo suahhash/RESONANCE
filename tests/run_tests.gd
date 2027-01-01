@@ -488,11 +488,11 @@ func _test_music_layers() -> void:
 		_check("오디오 버스: %s" % bus, AudioServer.get_bus_index(bus) > 0)
 	await _reset(Vector3(-10, 2.05, -1))
 	var music: MusicDirector = _level.get_node("MusicDirector") as MusicDirector
-	var ids: Array[StringName] = [&"first_voice", &"low_voice", &"high_voice"]
+	var ids: Array[StringName] = [&"first_voice", &"low_voice", &"strings", &"high_voice"]
 	var lengths_match: bool = true
 	for layer: MusicLayer in music.layers:
 		lengths_match = lengths_match and absf(layer.stream.get_length() - 32.0) < 0.005
-	_check("음악 레이어 3개, 길이가 모두 32초", music.layers.size() == 3 and lengths_match)
+	_check("음악 레이어 4개, 길이가 모두 32초", music.layers.size() == 4 and lengths_match)
 	_check("처음에는 음악이 들리지 않음", ids.all(func(id: StringName) -> bool:
 		return not music.is_layer_active(id) and is_zero_approx(music.get_layer_level(id))))
 	_check("음악은 소리 없이 미리 재생 중", (music.get_node("Music") as AudioStreamPlayer).playing)
@@ -512,8 +512,10 @@ func _test_music_layers() -> void:
 	for i: int in 3:
 		_emitter.try_emit()
 		await _frames(150)
-	await create_timer(0.5).timeout
-	_check("둘째 퍼즐을 풀면 두 레이어가 더해짐", count[0] == 3
+	await _until(func() -> bool: return is_equal_approx(music.get_layer_level(&"low_voice"), 1.0))
+	_check("베이스가 먼저, 벨은 나중에 들어옴", is_zero_approx(music.get_layer_level(&"high_voice")))
+	await _until(func() -> bool: return is_equal_approx(music.get_layer_level(&"high_voice"), 1.0))
+	_check("둘째 퍼즐을 풀면 세 레이어가 차례로 더해짐", count[0] == 4
 			and ids.all(func(id: StringName) -> bool:
 				return is_equal_approx(music.get_layer_level(id), 1.0)))
 	_check("음악 재생기는 늘어나지 않음",
@@ -1147,6 +1149,10 @@ func _test_full_playthrough() -> void:
 	var ringing: int = 0
 	for note: Node in title.get_node("Notes").get_children():
 		ringing += 1 if (note as AudioStreamPlayer).playing else 0
+	var piano: AudioStreamPlayer = title.get_node("Piano") as AudioStreamPlayer
+	await _until(func() -> bool: return piano.playing, 5.0)
+	_check("전체: 타이틀에 독주 피아노가 32초로 반복됨", piano.playing and piano.bus == &"Music"
+			and absf(piano.stream.get_length() - 32.0) < 0.005 and piano.get(&"parameters/looping") == true)
 	_check("전체: 메뉴를 옮겨도 앞 음이 끊기지 않고 겹침", ringing == 2)
 	var blinking: int = 0
 	for block: Node in get_nodes_in_group(CityWindows.GROUP):

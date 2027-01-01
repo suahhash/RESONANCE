@@ -24,7 +24,7 @@
 [ext_resource type="Shader" path="res://shaders/rain_window.gdshader" id="rain"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio/temp_rain.ogg" id="a_rain"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio/temp_clock.ogg" id="a_clock"]
-[ext_resource type="AudioStream" path="res://assets/audio/studio/temp_piano_phrase.ogg" id="a_piano_phrase"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio/piano_phrase.ogg" id="a_piano_phrase"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio/temp_piano_last_note.ogg" id="a_piano_last_note"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio/temp_paper.ogg" id="a_paper"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio/temp_wood.ogg" id="a_wood"]
@@ -597,6 +597,7 @@ mesh = SubResource("g18")
 
 [node name="Phrase" type="AudioStreamPlayer" parent="Piano"]
 stream = ExtResource("a_piano_phrase")
+volume_db = 3.0
 bus = &"SFX"
 
 [node name="LastNote" type="AudioStreamPlayer" parent="Piano"]

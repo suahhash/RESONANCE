@@ -28,9 +28,10 @@
 [ext_resource type="Script" path="res://scripts/systems/checkpoint.gd" id="11"]
 [ext_resource type="Script" path="res://scripts/systems/music_director.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/systems/music_layer.gd" id="13"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/temp_first_voice.ogg" id="14"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/temp_low_voice.ogg" id="15"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/temp_high_voice.ogg" id="16"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/03_string.ogg" id="string"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/01_piano.ogg" id="14"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/02_bass.ogg" id="15"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/04_bell.ogg" id="16"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/temp_silence_air.ogg" id="17"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_d4_low.ogg" id="18"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_d5_high.ogg" id="19"]
@@ -109,18 +110,30 @@ script = ExtResource("13")
 id = &"first_voice"
 unlocked_by = &"p0_first_gate"
 stream = ExtResource("14")
+volume_db = -3.0
 
 [sub_resource type="Resource" id="layer_low_voice"]
 script = ExtResource("13")
 id = &"low_voice"
 unlocked_by = &"p1_echo_link"
 stream = ExtResource("15")
+volume_db = -10.0
+
+[sub_resource type="Resource" id="layer_strings"]
+script = ExtResource("13")
+id = &"strings"
+unlocked_by = &"p1_echo_link"
+delay = 3.0
+stream = ExtResource("string")
+volume_db = -12.0
 
 [sub_resource type="Resource" id="layer_high_voice"]
 script = ExtResource("13")
 id = &"high_voice"
 unlocked_by = &"p1_echo_link"
+delay = 8.0
 stream = ExtResource("16")
+volume_db = -10.5
 
 [sub_resource type="BoxShape3D" id="end_shape"]
 size = Vector3(30, 4, 1.5)
@@ -347,7 +360,7 @@ bus = &"SFX"
 process_mode = 3
 script = ExtResource("12")
 puzzles = [NodePath("../Puzzle"), NodePath("../Puzzle2")]
-layers = Array[ExtResource("13")]([SubResource("layer_first_voice"), SubResource("layer_low_voice"), SubResource("layer_high_voice")])
+layers = Array[ExtResource("13")]([SubResource("layer_first_voice"), SubResource("layer_low_voice"), SubResource("layer_strings"), SubResource("layer_high_voice")])
 ambience_stream = ExtResource("17")
 ambience_volume_db = -6.0
 

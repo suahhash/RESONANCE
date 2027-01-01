@@ -2,32 +2,38 @@
 
 ## 지금의 구성
 
-| 레이어 | 켜지는 때 | 역할 | 임시 음원 |
-|---|---|---|---|
-| (바람) | 처음부터 | 침묵의 공간. 음악이 쌓일수록 작아진다 | `assets/audio/ambience/temp_silence_air.ogg` |
-| `first_voice` | 첫 퍼즐 | 드문드문 놓인 피아노. 작업실의 끊긴 선율을 이어서 끝맺는다 | `assets/audio/music/temp_first_voice.ogg` |
-| `low_voice` | 둘째 퍼즐 | 저음과 화음 | `assets/audio/music/temp_low_voice.ogg` |
-| `high_voice` | 둘째 퍼즐 | 메아리처럼 좌우로 오가는 분산화음 | `assets/audio/music/temp_high_voice.ogg` |
+디렉터가 Logic Pro로 만든 곡이다(2027-01-02).
 
-세 레이어는 처음부터 소리 없이 함께 재생된다. 그래서 언제 켜도 박자가 맞는다.
+| 레이어 | 켜지는 때 | 음원 (`assets/audio/music/`) | 크기 |
+|---|---|---|---|
+| (바람) | 처음부터. 음악이 쌓일수록 작아진다 | `ambience/temp_silence_air.ogg` (임시) | |
+| `first_voice` | 첫 퍼즐 | `01_piano.ogg` 선율만 있는 피아노 | -3 dB |
+| `low_voice` | 둘째 퍼즐 바로 | `02_bass.ogg` | -10 dB |
+| `strings` | 둘째 퍼즐 3초 뒤 | `03_string.ogg` | -12 dB |
+| `high_voice` | 둘째 퍼즐 8초 뒤 | `04_bell.ogg` | -10.5 dB |
+
+레이어는 처음부터 소리 없이 함께 재생된다. 그래서 언제 켜도 박자가 맞는다.
+크기와 들어오는 시각은 `MusicDirector` > Layers의 Volume Db와 Delay에서 바꾼다.
 
 ## 작곡 규격
-
-모든 음악 레이어가 아래를 똑같이 지켜야 한다.
 
 | 항목 | 값 |
 |---|---|
 | 템포, 박자 | 60BPM, 4/4 |
 | 길이 | 8마디 = 정확히 32.000초 |
-| 조성 | D장조 (5음 D E F# A B 중심, G 가능) |
-| 화음 (두 마디씩) | Dadd9 - Bm7 - Gadd9 - Asus4 |
-| 형식 | 44.1kHz 또는 48kHz 스테레오 WAV. MP3는 반복할 때 틈이 생겨 쓰지 않는다 |
-| 음량 | 레이어 하나의 최대값 -9dB 안팎. 셋이 겹치므로 여유를 둔다 |
+| 조성 | A단조 |
+| 화음 | Dm11 - A/B - Bb7 - Dm11 - A9/B - C13/Bb - Dm11 - A - Bb7 - Cmaj7 - Dm7 - Em7 - C13/Bb |
+| 형식 | 48kHz 스테레오 WAV |
 
-게임 속 소리의 음높이와 맞춰 둔 조성이다. 첫 막대 A4(440Hz), 낮은 막대 D4(293.66Hz), 높은 막대 D5(587.33Hz), 플레이어의 공명 G3(196Hz).
-템포나 조성을 바꾸고 싶으면 세 레이어를 모두 함께 바꾸고, 막대 소리도 새 조성에 맞는 음으로 바꾼다.
+- 받은 WAV는 31.416초로, 8마디보다 0.584초 짧고 현과 벨이 울리는 도중에 끊겨 있었다. `tools/prepare_music.py`가 32초로 늘리고 끝에 잔향을 만들어 이었다.
+- 마지막 Ebmaj7은 쓰지 않는다(디렉터 결정). C13/Bb에서 처음의 Dm11로 돌아간다.
+- 게임 속 소리의 음높이(첫 막대 A4, 낮은 막대 D4, 높은 막대 D5, 공명 G3)는 모두 A단조 안에 있어 그대로 쓴다.
 
-## 작업 자료
+## 음원을 새로 받았을 때
+
+`python3 tools/prepare_music.py <WAV가 있는 폴더>`를 실행하면 같은 이름으로 바뀐다. 게임 쪽은 고칠 것이 없다.
+
+## 작업 자료 (옛 D장조 임시곡 기준)
 
 `tools/make_music_kit.py`를 실행하면 `build/music_kit`에 기준 클릭, 지금 레이어의 WAV, 게임 속 음, MIDI, 안내문이 만들어진다. Logic Pro에 불러와 그 위에 작업한다.
 
@@ -54,11 +60,15 @@
 - 한 음씩 연주하고 잔향까지 담는다. 끝이 잘리지 않도록 마지막 1~2초는 서서히 줄인다.
 - 길이는 9초 이하로 한다. 더 길면 연달아 공명할 때 앞 소리가 잘린다(동시 발음 6개 × 쿨다운 1.5초).
 
+## 타이틀의 피아노
+
+`assets/audio/music/title_piano.ogg`: 디렉터의 독주(`piano_origin`) 전체, 32초 반복. 화면이 나타나고 1.5초 뒤 시작한다(`Title` > Music Delay). 크기는 `Piano`의 Volume Db(-4).
+
 ## 오프닝의 피아노
 
-- `assets/audio/studio/temp_piano_phrase.ogg`: 끝맺지 못한 악구(10초). 선율은 A4 D5 B4 F#4 A4 G4 B4에서 멈추고, 와야 할 D5는 비워 둔다.
-- `assets/audio/studio/temp_piano_last_note.ogg`: 마지막 한 음 A4(3.2초).
-- 직접 연주한 녹음으로 바꿀 때는 `Piano` 노드 아래 `Phrase`, `LastNote`의 Stream을 바꾸고, `Piano` > Phrase Notes에 새 연주의 음 시각(초)과 MIDI 번호를 적어야 건반이 맞게 움직인다.
+- `assets/audio/studio/piano_phrase.ogg`: 끝맺지 못한 악구. 디렉터의 독주(`piano_origin`) 첫 7.9초. Dm11 - A/B - Bb7에서 멈추고 돌아가지 못한다. 첫 퍼즐을 풀면 같은 선율이 끝까지 이어진다.
+- `assets/audio/studio/temp_piano_last_note.ogg`: 마지막 한 음 A4(임시).
+- 음원을 바꾸면 `Piano` > Phrase Notes에 음 시각(초)과 MIDI 번호를 적어야 건반이 맞게 움직인다.
 
 ## 오디오 버스
 

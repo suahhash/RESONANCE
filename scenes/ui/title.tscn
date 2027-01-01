@@ -21,6 +21,7 @@
 [ext_resource type="Material" path="res://resources/world/city_water_a.tres" id="water_a"]
 [ext_resource type="Material" path="res://resources/world/city_water_b.tres" id="water_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/temp_silence_air.ogg" id="air"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/title_piano.ogg" id="piano"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_a4_first.ogg" id="a"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_d4_low.ogg" id="b"]
 [ext_resource type="AudioStream" path="res://assets/audio/voices/temp_piano_d5_high.ogg" id="c"]
@@ -149,6 +150,12 @@ stream = ExtResource("air")
 volume_db = -8.0
 autoplay = true
 bus = &"Ambience"
+parameters/looping = true
+
+[node name="Piano" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("piano")
+volume_db = -4.0
+bus = &"Music"
 parameters/looping = true
 
 [node name="FilmLook" type="CanvasLayer" parent="." node_paths=PackedStringArray("world_environment")]

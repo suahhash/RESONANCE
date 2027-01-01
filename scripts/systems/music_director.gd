@@ -25,6 +25,7 @@ const LENGTH_TOLERANCE: float = 0.005
 var _mix: AudioStreamSynchronized
 var _active: Dictionary[StringName, bool] = {}
 var _levels: PackedFloat32Array = PackedFloat32Array()
+var _waits: PackedFloat32Array = PackedFloat32Array()
 
 @onready var _music: AudioStreamPlayer = $Music
 @onready var _ambience: AudioStreamPlayer = $Ambience
@@ -48,7 +49,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var sum: float = 0.0
 	for i: int in layers.size():
-		var goal: float = 1.0 if is_layer_active(layers[i].id) else 0.0
+		var goal: float = 0.0
+		if is_layer_active(layers[i].id):
+			_waits[i] = maxf(_waits[i] - delta, 0.0)
+			goal = 1.0 if is_zero_approx(_waits[i]) else 0.0
 		_levels[i] = move_toward(_levels[i], goal, delta / fade_time)
 		sum += _levels[i]
 		_mix.set_sync_stream_volume(i, _to_db(_levels[i], layers[i].volume_db))
@@ -90,10 +94,12 @@ func _build_mix() -> void:
 			push_warning("MusicDirector: %d번 레이어에 음원이 없어 건너뜁니다." % i)
 			layers.remove_at(i)
 	_levels.resize(layers.size())
+	_waits.resize(layers.size())
 	_mix = AudioStreamSynchronized.new()
 	_mix.stream_count = layers.size()
 	for i: int in layers.size():
 		_active[layers[i].id] = false
+		_waits[i] = layers[i].delay
 		_mix.set_sync_stream(i, _as_loop(layers[i].stream))
 		_mix.set_sync_stream_volume(i, SILENT_DB)
 		var gap: float = absf(layers[i].stream.get_length() - layers[0].stream.get_length())

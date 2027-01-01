@@ -17,6 +17,10 @@ extends Node3D
 ## 아무것도 하지 않을 때 스스로 울리는 간격(초).
 @export var idle_interval: float = 9.0
 
+@export_group("Music")
+## 화면이 나타난 뒤 피아노가 시작될 때까지의 시간(초).
+@export_range(0.0, 10.0, 0.1) var music_delay: float = 1.5
+
 @export_group("Start")
 ## 시작을 누르면 주인공이 고개를 드는 시간(초).
 @export_range(0.2, 5.0, 0.1) var raise_time: float = 1.8
@@ -32,6 +36,7 @@ var _is_leaving: bool = false
 @onready var _heading_and_menu: Control = _menu.get_parent()
 @onready var _settings: SettingsPanel = %Settings
 @onready var _notes: Node = $Notes
+@onready var _piano: AudioStreamPlayer = $Piano
 
 
 func _ready() -> void:
@@ -57,6 +62,9 @@ func _ready() -> void:
 	_menu.selection_moved.connect(ring)
 	_settings.closed.connect(_on_settings_closed)
 	_menu.open()
+	var opening: Tween = create_tween()
+	opening.tween_interval(maxf(music_delay, 0.001))
+	opening.tween_callback(_piano.play)
 
 
 func _process(delta: float) -> void:
