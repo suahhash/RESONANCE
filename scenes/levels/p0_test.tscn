@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://di30hkbbixxax"]
 
+[ext_resource type="QuadMesh" path="res://scenes/world/motes_look.tres" id="motes"]
+[ext_resource type="Script" path="res://scripts/world/restored_motes.gd" id="restored_motes"]
 [ext_resource type="Script" path="res://scripts/film/film_look.gd" id="film"]
 [ext_resource type="Resource" path="res://resources/film/02_silence.tres" id="02_silence"]
 [ext_resource type="Resource" path="res://resources/film/03_discovery.tres" id="03_discovery"]
@@ -75,7 +77,7 @@ ssr_fade_in = 0.05
 ssr_fade_out = 4.0
 ssr_depth_tolerance = 0.6
 glow_enabled = true
-glow_intensity = 0.55
+glow_intensity = 0.75
 glow_bloom = 0.03
 fog_enabled = true
 fog_light_color = Color(0.03, 0.038, 0.055, 1)
@@ -138,6 +140,50 @@ volume_db = -10.5
 [sub_resource type="BoxShape3D" id="end_shape"]
 size = Vector3(30, 4, 1.5)
 
+[sub_resource type="Gradient" id="city_fade"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="city_ramp"]
+gradient = SubResource("city_fade")
+use_hdr = true
+
+[sub_resource type="ParticleProcessMaterial" id="motes_a"]
+emission_shape = 3
+emission_box_extents = Vector3(14, 2.2, 14)
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 0.01, 0)
+initial_velocity_min = 0.08
+initial_velocity_max = 0.3
+turbulence_enabled = true
+turbulence_noise_strength = 0.3
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.1
+scale_min = 0.8
+scale_max = 2.0
+color = Color(0.9, 1.5, 1.5, 1)
+color_ramp = SubResource("city_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="motes_b"]
+emission_shape = 3
+emission_box_extents = Vector3(13, 2.4, 22)
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 0.01, 0)
+initial_velocity_min = 0.08
+initial_velocity_max = 0.3
+turbulence_enabled = true
+turbulence_noise_strength = 0.3
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.1
+scale_min = 0.8
+scale_max = 2.0
+color = Color(2.0, 1.45, 0.9, 1)
+color_ramp = SubResource("city_ramp")
+
 [node name="P0Test" type="Node3D" unique_id=1904725781]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=372296022]
@@ -157,6 +203,30 @@ directional_shadow_max_distance = 70.0
 
 [node name="Rain" parent="." node_paths=PackedStringArray("restorers") instance=ExtResource("rain")]
 restorers = [NodePath("../WorldRestorer"), NodePath("../WorldRestorer2")]
+
+[node name="MotesA" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.3, 1)
+cast_shadow = 0
+emitting = false
+amount = 150
+lifetime = 9.0
+visibility_aabb = AABB(-17, -5, -17, 34, 12, 34)
+process_material = SubResource("motes_a")
+draw_pass_1 = ExtResource("motes")
+script = ExtResource("restored_motes")
+region = 0
+
+[node name="MotesB" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -36)
+cast_shadow = 0
+emitting = false
+amount = 220
+lifetime = 9.0
+visibility_aabb = AABB(-16, -5, -25, 32, 12, 50)
+process_material = SubResource("motes_b")
+draw_pass_1 = ExtResource("motes")
+script = ExtResource("restored_motes")
+region = 1
 
 [node name="WaterRings" type="Node" parent="." node_paths=PackedStringArray("animator")]
 script = ExtResource("rings")

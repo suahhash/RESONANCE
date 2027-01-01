@@ -34,3 +34,17 @@ vec2 quick_noise(vec2 p) {
 float brush_strokes(vec2 p, float size) {
 	return texture(stroke_map, p / (size * 1.6 * STROKE_CELLS)).r - 0.5;
 }
+
+// 붓 자국의 밝기(x)와 물감이 쌓인 두께의 기울기(yz)를 한 번에 읽는다.
+vec3 brush_paint(vec2 p, float size) {
+	vec3 paint = texture(stroke_map, p / (size * 1.6 * STROKE_CELLS)).rgb;
+	return vec3(paint.r - 0.5, paint.gb * 2.0 - 1.0);
+}
+
+// 기울기만큼 겉면을 눕혀, 빛이 비스듬히 닿을 때 물감의 두께가 드러나게 한다. 돌려주는 값은 월드 방향.
+vec3 paint_relief(vec3 normal, vec2 slope, float relief) {
+	vec3 n = abs(normal);
+	vec3 tilt = n.y > 0.5 ? vec3(slope.x, 0.0, slope.y)
+			: (n.x > n.z ? vec3(0.0, slope.y, slope.x) : vec3(slope.x, slope.y, 0.0));
+	return normalize(normal - tilt * relief);
+}

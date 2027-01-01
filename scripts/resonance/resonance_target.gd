@@ -31,6 +31,10 @@ const WEAK_VOLUME_DB: float = -16.0
 @export var glow_color: Color = Color(0.45, 0.95, 0.88)
 ## 막대의 굵기와 높이 비율. 낮은 소리는 굵고 짧게, 높은 소리는 가늘고 길게.
 @export var tine_scale: Vector3 = Vector3.ONE
+## 막대가 낼 수 있는 가장 센 빛. 너무 크면 색이 하얗게 날아가 막대를 구분하기 어렵다.
+@export_range(0.5, 4.0, 0.1) var glow_limit: float = 1.9
+## 막대 둘레로 번지는 빛무리의 세기. 0이면 없다.
+@export_range(0.0, 1.0, 0.01) var halo_strength: float = 0.65
 
 @export_group("Sound")
 ## 울릴 때 나는 소리. 대상마다 다른 음을 넣는다.
@@ -58,6 +62,8 @@ var _call: float = 0.0
 
 @onready var _tines: Node3D = $Tines
 @onready var _light: OmniLight3D = $Light
+@onready var _motes: GPUParticles3D = $Motes
+@onready var _halo: StandardMaterial3D = ($Halo as MeshInstance3D).mesh.surface_get_material(0) as StandardMaterial3D
 @onready var _voice: AudioStreamPlayer3D = $Voice
 @onready var _call_voice: AudioStreamPlayer3D = $Call
 @onready var _full_volume_db: float = _voice.volume_db
@@ -76,6 +82,7 @@ func _ready() -> void:
 		(child as MeshInstance3D).material_override = get_glow_material()
 	_tines.scale = tine_scale
 	_light.light_color = glow_color
+	(_motes.process_material as ParticleProcessMaterial).color = Color(glow_color * 2.2, 1.0)
 	_apply_visual()
 
 
@@ -98,7 +105,8 @@ func get_glow_material() -> StandardMaterial3D:
 		_material.albedo_color = Color(0.2, 0.22, 0.24)
 		_material.roughness = 0.5
 		_material.emission_enabled = true
-		_material.emission = glow_color
+		# 화면에서는 밝을수록 색이 옅어 보인다. 미리 조금 진하게 두어 막대의 색을 지킨다.
+		_material.emission = Color(pow(glow_color.r, 1.7), pow(glow_color.g, 1.7), pow(glow_color.b, 1.7))
 	return _material
 
 
@@ -157,7 +165,12 @@ func _apply_visual() -> void:
 	var breath: float = 0.35 + 0.25 * sin(_time * 1.6)
 	glow_energy = lerpf(breath, 1.6, _awake) + _pulse * 3.0 + _call * 0.9
 	glow_light_energy = lerpf(breath * 0.5, 1.6, _awake) + _pulse * 3.0 + _call * 0.7
-	_material.emission_energy_multiplier = glow_energy
+	# 약할 때는 그대로, 셀수록 완만하게 밝아져 색을 지킨다. 둘레의 번짐은 Halo가 맡는다.
+	_material.emission_energy_multiplier = glow_limit * (1.0 - exp(-glow_energy * 1.25 / glow_limit))
+	var halo: float = sqrt(_material.emission_energy_multiplier / glow_limit) * halo_strength
+	_halo.albedo_color = Color(glow_color * halo, 1.0)
+	# 온전히 울린 순간에만 작은 빛이 떠오른다. 멀리서 온 약한 떨림에는 나오지 않는다.
+	_motes.emitting = _pulse > WEAK_PULSE + 0.05
 	_light.light_energy = glow_light_energy
 	# 색을 구별하지 못해도 알 수 있도록 떨림과 형태 변화를 함께 준다.
 	var spread: float = 0.16 * _awake

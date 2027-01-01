@@ -6,6 +6,8 @@ shader_type spatial;
 
 // 물감으로 칠한 듯한 붓 자국의 세기.
 uniform float brush : hint_range(0.0, 1.0) = 0.5;
+// 물감의 두께가 빛에 드러나는 정도. 0이면 평평하다.
+uniform float relief : hint_range(0.0, 1.0) = 0.22;
 
 // 비에 젖은 정도. Rain이 바꾼다.
 uniform float wetness : hint_range(0.0, 1.0) = 1.0;
@@ -26,7 +28,9 @@ void fragment() {
 	// UV.y가 1이면 회벽: 얼룩과 빗물 자국. 0이면 매끈한 물건.
 	float stain = quick_noise(uv * vec2(1.7, 0.33)).y * 0.6 + quick_noise(uv * 5.0).y * 0.25 + quick_noise(uv * 17.0).y * 0.15;
 	color *= mix(1.0, 0.72 + 0.5 * stain, UV.y);
-	color *= 1.0 + brush_strokes(uv, mix(0.05, 0.16, UV.y)) * brush * 0.62;
+	vec3 paint = brush_paint(uv, mix(0.05, 0.16, UV.y));
+	color *= 1.0 + paint.x * brush * 0.62;
+	NORMAL = normalize((VIEW_MATRIX * vec4(paint_relief(normalize(world_normal), paint.yz, relief), 0.0)).xyz);
 	// 물에 잠겼던 높이까지 어둡게 젖어 있다.
 	float tide = 1.0 - smoothstep(0.05, 0.75, world_pos.y + quick_noise(uv * 2.3).y * 0.35);
 	color *= 1.0 - 0.5 * tide * UV.y;

@@ -11,6 +11,8 @@ extends Node3D
 @export var neighbours: CityWindows
 @export var outside_rain: GPUParticles3D
 @export var street_lamp: Light3D
+## 불빛 속에 떠다니는 먼지.
+@export var dust: Array[GPUParticles3D] = []
 
 ## 거짓이면 비와 시계가 멈춘다.
 var is_time_flowing: bool = true
@@ -55,6 +57,9 @@ func stop_time() -> void:
 	# 떨어지던 빗줄기도 허공에 멈춘다.
 	if outside_rain != null:
 		outside_rain.speed_scale = 0.0
+	# 불빛 속의 먼지도 그 자리에 멈춘다.
+	for motes: GPUParticles3D in dust:
+		motes.speed_scale = 0.0
 
 
 ## 빛이 천천히 사라진다.
@@ -63,6 +68,8 @@ func fade_lights(seconds: float) -> void:
 	var tween: Tween = create_tween().set_parallel()
 	for lamp: OmniLight3D in lamps:
 		tween.tween_property(lamp, "light_energy", 0.0, seconds)
+	for motes: GPUParticles3D in dust:
+		tween.tween_property(motes, "transparency", 1.0, seconds * 0.8)
 	if neighbours != null:
 		neighbours.put_out(seconds * 0.8)
 	# 가로등 하나는 희미하게 남는다. 침묵의 공간에서 처음 보는 불빛이 바로 이것이다.

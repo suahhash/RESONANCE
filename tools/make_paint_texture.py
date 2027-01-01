@@ -68,7 +68,15 @@ def strokes():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     picture = strokes()
-    Image.fromarray(np.uint8(np.clip(picture * 255 + 0.5, 0, 255)), "L").save(OUT / "brush_strokes.png", optimize=True)
+    # 빨강은 붓 자국의 밝기, 초록과 파랑은 물감 두께의 기울기(요철). 그림 한 번 읽기로 둘 다 쓴다.
+    soft = picture
+    for _ in range(2):
+        for axis in (0, 1):
+            soft = (np.roll(soft, 1, axis) + 2 * soft + np.roll(soft, -1, axis)) / 4
+    per_cell = SIZE / CELLS / 2
+    slope = [np.clip((np.roll(soft, -1, axis) - np.roll(soft, 1, axis)) * per_cell / 8, -1, 1) * 0.5 + 0.5 for axis in (1, 0)]
+    packed = np.stack([picture, *slope], axis=-1)
+    Image.fromarray(np.uint8(np.clip(packed * 255 + 0.5, 0, 255)), "RGB").save(OUT / "brush_strokes.png", optimize=True)
     index = np.arange(NOISE, dtype=F)
     index = np.where(index >= NOISE / 2, index - NOISE, index).astype(F)   # -256~255
     x, y = np.meshgrid(index, index)

@@ -12,6 +12,8 @@ uniform float rough : hint_range(0.0, 1.0) = 0.8;
 group_uniforms paint;
 uniform float brush : hint_range(0.0, 1.0) = 0.4;
 uniform float brush_size : hint_range(0.01, 0.6) = 0.12;
+// 물감의 두께가 빛에 드러나는 정도. 0이면 평평하다.
+uniform float relief : hint_range(0.0, 1.0) = 0.16;
 
 group_uniforms wood;
 // 0이면 나뭇결이 없다.
@@ -116,7 +118,9 @@ void fragment() {
 	if (cracks > 0.0) {
 		base *= 1.0 - cracks * 0.55 * crack_lines(uv);
 	}
-	base *= 1.0 + brush_strokes(uv + n.zy * 3.0, brush_size) * brush * 0.75;
+	vec3 paint = brush_paint(uv + n.zy * 3.0, brush_size);
+	base *= 1.0 + paint.x * brush * 0.75;
+	NORMAL = normalize((VIEW_MATRIX * vec4(paint_relief(normalize(world_normal), paint.yz, relief), 0.0)).xyz);
 
 	ALBEDO = max(base, 0.0);
 	ROUGHNESS = clamp(roughness + patches * wear * 0.2, 0.05, 1.0);

@@ -72,6 +72,7 @@ func _run() -> void:
 	await _test_window_echo()
 	await _test_city_restoration()
 	await _test_film_look()
+	await _test_particles()
 	await _test_hint()
 	await _test_restart()
 	await _test_resonance_tail()
@@ -938,6 +939,8 @@ func _test_opening() -> void:
 	opening.silence_fell.connect(func() -> void: silences[0] += 1)
 	await _press(&"interact")
 	await opening.silence_fell
+	_check("오프닝: 불빛 속의 먼지도 멈춤", room.dust.size() == 2
+			and room.dust.all(func(motes: GPUParticles3D) -> bool: return motes.speed_scale == 0.0))
 	_check("오프닝: 한 음에 비와 시계가 멎음", room.is_silent() and not room.is_time_flowing
 			and (studio.get_node("Outside/Drops") as GPUParticles3D).speed_scale == 0.0)
 	_check("오프닝: 그 순간 창문들은 아직 켜져 있음", neighbours.get_lit_count() == lit_before)
@@ -1061,6 +1064,23 @@ func _test_pause() -> void:
 	GameSettings.reset(self)
 	GameSettings.save()
 	_level.free()
+
+
+## 막대가 온전히 울릴 때만 빛이 떠오르고, 복원된 구역에만 작은 빛이 나타나는지 본다.
+func _test_particles() -> void:
+	await _reset(Vector3(0, 0.05, 8))
+	var sparks: GPUParticles3D = _target.get_node("Motes") as GPUParticles3D
+	var first: GPUParticles3D = _level.get_node("MotesA") as GPUParticles3D
+	var second: GPUParticles3D = _level.get_node("MotesB") as GPUParticles3D
+	_check("파티클: 처음에는 떠다니는 빛이 없음", not sparks.emitting and not first.emitting and not second.emitting)
+	_target.receive_wave(9001, _target.get_resonance_point() + Vector3(8, 0, 0))
+	await _frames(3)
+	_check("파티클: 멀리서 온 파동에는 떠오르지 않음", not sparks.emitting)
+	_target.receive_wave(9002, _target.get_resonance_point())
+	await _frames(3)
+	_check("파티클: 온전히 울리면 막대에서 떠오름", sparks.emitting)
+	await _until(func() -> bool: return first.emitting, 10.0)
+	_check("파티클: 복원된 구역에만 나타남", first.emitting and not second.emitting)
 
 
 ## 촘촘한 모니터에서는 3D만 적당한 해상도로 그리는지, 붓 자국 그림이 빠진 재질은 없는지 본다.
